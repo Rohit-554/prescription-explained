@@ -38,9 +38,11 @@ State is a Pydantic model. A SQLite checkpointer lets a run pause at `ask_user` 
 Strength and dosage form are then used to filter. Everything lives in one SQLite file, so there is no server to run. Alternatives considered: Chroma, and Neon pgvector. Rejected for the MVP because a single file is simpler, and the data is small enough.
 
 **Data sources.**
-- Brand to salt and price: Indian Medicine Dataset (MIT licence, about 254,000 brands).
-- Generics: Jan Aushadhi product list (government PDF, about 2,100 products), parsed once with pdfplumber.
-- Label facts: openFDA drug labels (free, no key), looked up by salt and cached in SQLite. These are US labels; the salt chemistry is the same, but the UI says the source is a US label.
+- Brand to salt and price: Indian Medicine Dataset (MIT licence, 253,973 brands). Its `updated` file also carries a description, side effects and interactions for about 7,500 popular brands. These facts belong to the salt combination, not the brand, so they are stored per set of salts and reused for every brand with the same salts; that covers about 199,000 brands.
+- Composition caveat: for brands without the full `salt_composition`, the dataset only has two salt columns, so a two-salt row may hide a third salt. Such rows are flagged `composition_complete = false`, and the duplicate-ingredient check says so instead of claiming there is no duplicate.
+- Generics: the official PMBJP annexure (2,111 items as of 31 December 2025) gives drug code, generic name and pack size, but **no prices**, and no official machine-readable price list is published. The app therefore says a salt and strength is "available at Jan Aushadhi Kendras" without a price. Savings come from cheaper brands with the same salts in the brand dataset. 1,318 Jan Aushadhi items map to a brand; most misses are herbal, surgical or 3+ salt items.
+- Label facts not in the dataset: openFDA drug labels (free, no key), looked up by salt and cached in SQLite. These are US labels; the UI names the source.
+- Matching across sources uses three keys: exact (salts and strengths), moiety (counter-ions such as sodium or hydrochloride dropped, synonyms like clavulanate and clavulanic acid merged) and names only (for label facts shared across strengths).
 
 **Cite-or-refuse guard in code.** Every explanation, warning and answer is a structured `Claim(text, source_id)`. Before anything is shown, the guard checks that each `source_id` is one of the documents actually retrieved for this run and that the claim text is supported by that document (an LLM judge for the support check). Unsupported claims are dropped; if nothing remains, the answer is a fixed refusal pointing to the doctor or pharmacist. Follow-up questions about diagnosis, dose changes or stopping medicines are classified and refused before any generation.
 

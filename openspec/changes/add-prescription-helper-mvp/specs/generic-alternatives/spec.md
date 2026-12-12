@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Show cheaper equivalents
-The system SHALL list medicines with the same salt, strength and dosage form at a lower price, including Jan Aushadhi generics, with the price per unit and the approximate saving for the prescribed course.
+The system SHALL list medicines with the same salt, strength and dosage form at a lower price, with the price per unit and the approximate saving for the prescribed course, and SHALL say when a Jan Aushadhi generic exists.
 
 #### Scenario: Jan Aushadhi option exists
-- **WHEN** the prescribed brand costs more than the Jan Aushadhi product with the same salt and strength
-- **THEN** the system shows the Jan Aushadhi product, its price and the saving for the course
+- **WHEN** the Jan Aushadhi list has a product with the same salts and strengths
+- **THEN** the system says it is available at Jan Aushadhi Kendras, with its generic name and drug code, and does not show a price for it
+
+#### Scenario: Cheaper brand exists
+- **WHEN** another brand with the same salts, strengths and form costs less per unit
+- **THEN** the system shows it with its price per unit and the approximate saving for the course
 
 #### Scenario: Combination medicines
 - **WHEN** the prescribed medicine has more than one salt

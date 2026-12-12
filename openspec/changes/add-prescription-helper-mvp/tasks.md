@@ -1,12 +1,12 @@
 ## 1. Project setup
 
-- [ ] 1.1 Set up the uv project, ruff, pytest, CI, `.env.example` and settings loading
-- [ ] 1.2 Define the Pydantic models: `MedicineRecord`, `Prescription`, `Match`, `Claim`, `Schedule`, `Alternative`
+- [x] 1.1 Set up the uv project, ruff, pytest, CI, `.env.example` and settings loading
+- [x] 1.2 Define the Pydantic models: `MedicineRecord`, `Prescription`, `Match`, `Claim`, `Schedule`, `Alternative`
 
 ## 2. Data
 
-- [ ] 2.1 Script to download the Indian Medicine Dataset and load brands, salts, strengths and prices into SQLite
-- [ ] 2.2 Script to parse the Jan Aushadhi product list PDF into the same database, with salts normalized to match
+- [x] 2.1 Script to download the Indian Medicine Dataset and load brands, salts, strengths and prices into SQLite
+- [x] 2.2 Script to parse the Jan Aushadhi product list PDF into the same database, with salts normalized to match
 - [ ] 2.3 Build the FTS5 index and fastembed vectors in sqlite-vec
 - [ ] 2.4 openFDA label lookup by salt, cached in SQLite
 
