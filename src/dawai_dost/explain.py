@@ -1,0 +1,149 @@
+"""Writes explanations and answers from cited sources, then keeps only supported claims."""
+
+from collections.abc import Callable
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.runnables import Runnable
+
+from dawai_dost.models import Claim, Explanation, Line, Source
+from dawai_dost.retrieval import top_passages
+from dawai_dost.safety import (
+    JUDGE_INSTRUCTIONS,
+    REFUSALS,
+    QuestionScope,
+    Verdicts,
+    check_claims,
+    classify_question,
+    judge_prompt,
+)
+
+LANGUAGES = {"en": "simple English", "hi": "simple everyday Hindi in Devanagari script"}
+
+EXPLAIN = """You explain a doctor's prescription to a patient or a family member, who may be
+elderly and not medically trained. Write in {language}. Keep medicine names exactly as given.
+
+Write 3 to 6 short sentences about this medicine:
+- what it is usually used for,
+- how the doctor asked for it to be taken (from the prescription source),
+- the most important warnings or common side effects.
+
+Rules:
+- Use only facts stated in the sources below. Each sentence must give the id of the one source
+  it comes from. Never cite a source for something it does not say.
+- Never suggest a dose, a change of dose, stopping, or another medicine.
+- Do not say why this patient was prescribed it; you do not know their illness.
+- Prefer the Indian medicine entry for what it is used for; US labels may describe uses
+  approved in the US only.
+
+Sources:
+{sources}"""
+
+ANSWER = """You answer a question about the medicines on a patient's prescription. Write in
+{language}, in 1 to 4 short sentences.
+
+Use only facts stated in the passages below, and give for each sentence the id of the passage
+it comes from. If the passages do not answer the question, return no sentences. Never suggest a
+dose, a change of dose, stopping, or another medicine.
+
+Prescribed medicines: {medicines}
+
+Passages:
+{sources}"""
+
+
+def format_sources(sources: list[Source]) -> str:
+    return "\n\n".join(f"[{s.id}] {s.title}\n{s.text[:2500]}" for s in sources)
+
+
+def rx_source(index: int, line: Line) -> Source:
+    """What the doctor wrote for this line, citable for 'how to take it'."""
+    r = line.record
+    timing = (
+        "when needed (SOS)"
+        if r.as_needed
+        else f"{r.morning}-{r.afternoon}-{r.night} (morning-afternoon-night)"
+    )
+    parts = [f"The doctor wrote: {r.name_as_written}", f"taken {timing}"]
+    if r.dose:
+        parts.append(f"{r.dose} each time")
+    if r.food:
+        parts.append(f"{r.food} food")
+    if r.duration_days:
+        parts.append(f"for {r.duration_days} days")
+    if r.notes:
+        parts.append(r.notes)
+    return Source(
+        id=f"rx:{index}",
+        kind="prescription",
+        title="Your prescription",
+        text=", ".join(parts) + ".",
+    )
+
+
+class Writer:
+    """Explanations and answers, each passed through the cite-or-refuse guard."""
+
+    def __init__(self, explain_model: Runnable, judge_model: Runnable, scope_model: Runnable,
+                 config: dict | None = None):  # fmt: skip
+        self.explain_model = explain_model
+        self.judge_model = judge_model
+        self.scope_model = scope_model
+        self.config = config or {}
+
+    def judge(self, claims: list[Claim], sources: dict[str, Source]) -> list[bool]:
+        verdict: Verdicts = self.judge_model.invoke(
+            [SystemMessage(JUDGE_INSTRUCTIONS), HumanMessage(judge_prompt(claims, sources))],
+            config=self.config,
+        )
+        return verdict.supported
+
+    def explain(self, line: Line, sources: list[Source], language: str) -> list[Claim]:
+        by_id = {s.id: s for s in sources}
+        prompt = EXPLAIN.format(language=LANGUAGES[language], sources=format_sources(sources))
+        out: Explanation = self.explain_model.invoke(
+            [SystemMessage(prompt), HumanMessage(f"Explain {line.label}.")], config=self.config
+        )
+        return check_claims(out.claims, by_id, self.judge)
+
+    def answer(
+        self,
+        question: str,
+        lines: list[Line],
+        sources: list[Source],
+        language: str,
+        retrieve: Callable = top_passages,
+    ) -> tuple[list[Claim], str | None]:
+        """Returns supported claims, or a fixed refusal when there are none."""
+        scope = classify_question(
+            question,
+            lambda q: self.scope_model.invoke(
+                [SystemMessage("Classify the patient's question."), HumanMessage(q)],
+                config=self.config,
+            ),
+        )
+        refusals = REFUSALS[language]
+        if scope != "about_prescription":
+            return [], refusals[scope]
+        passages = retrieve(question, sources)
+        by_id = {s.id: s for s in passages}
+        prompt = ANSWER.format(
+            language=LANGUAGES[language],
+            medicines=", ".join(ln.label for ln in lines),
+            sources=format_sources(passages),
+        )
+        out: Explanation = self.explain_model.invoke(
+            [SystemMessage(prompt), HumanMessage(question)], config=self.config
+        )
+        claims = check_claims(out.claims, by_id, self.judge)
+        return (claims, None) if claims else ([], refusals["unsupported"])
+
+
+def build_writer(settings, config: dict | None = None) -> Writer:
+    from dawai_dost.llm import text_model
+
+    return Writer(
+        text_model(settings, Explanation),
+        text_model(settings, Verdicts),
+        text_model(settings, QuestionScope),
+        config,
+    )
