@@ -1,6 +1,6 @@
 """Records passed between the steps of the pipeline."""
 
-from datetime import date, time
+from datetime import time
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -91,13 +91,15 @@ class Claim(BaseModel):
     source_id: str
 
 
-class Dose(BaseModel):
-    day: date
+class ScheduleItem(BaseModel):
+    """One dose time of one medicine, repeated daily for `days` days (or ongoing)."""
+
+    medicine: str
     slot: Slot
     at: time
-    medicine: str
-    amount: str | None
-    food: Food | None
+    amount: str | None = None
+    food: Food | None = None
+    days: int | None = None
 
 
 class Alternative(BaseModel):
