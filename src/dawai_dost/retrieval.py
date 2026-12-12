@@ -41,4 +41,15 @@ def top_passages(question: str, sources: list[Source], k: int = 6, embed=None) -
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True) + 1e-9
     scores = vectors[:-1] @ vectors[-1]
     order = np.argsort(-scores)[:k]
-    return [passages[i] for i in order]
+    return merge([passages[i] for i in order])
+
+
+def merge(passages: list[Source]) -> list[Source]:
+    """One source per id, its passages joined, so a citation names exactly one text."""
+    by_id: dict[str, Source] = {}
+    for p in passages:
+        if p.id in by_id:
+            by_id[p.id] = by_id[p.id].model_copy(update={"text": f"{by_id[p.id].text} … {p.text}"})
+        else:
+            by_id[p.id] = p
+    return list(by_id.values())

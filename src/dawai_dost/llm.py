@@ -15,7 +15,7 @@ def text_model(settings: Settings, schema: type[BaseModel]) -> Runnable:
     """Gemini with structured output, falling back to Groq for text-only work."""
     models = []
     if settings.google_api_key:
-        chat = gemini_chat(settings.text_model, settings.google_api_key)
+        chat = gemini_chat(settings.text_model, settings.google_api_key, retries=2)
         models.append(chat.with_structured_output(schema))
     if settings.groq_api_key:
         from langchain_groq import ChatGroq
@@ -26,7 +26,8 @@ def text_model(settings: Settings, schema: type[BaseModel]) -> Runnable:
             temperature=0,
             max_retries=1,
         )
-        models.append(chat.with_structured_output(schema))
+        # gpt-oss often answers in prose when forced to call a tool; JSON-schema mode holds.
+        models.append(chat.with_structured_output(schema, method="json_schema"))
     if not models:
         raise RuntimeError("Set GOOGLE_API_KEY or GROQ_API_KEY.")
     return models[0].with_fallbacks(models[1:]) if len(models) > 1 else models[0]

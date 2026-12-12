@@ -83,16 +83,22 @@ def test_rules_catch_clear_cases_without_the_model(q, scope):
     def model(_):
         raise AssertionError("model should not be called")
 
-    assert classify_question(q, model) == scope
+    assert classify_question(q, model).scope == scope
 
 
 def test_other_questions_go_to_the_model():
-    assert (
-        classify_question(
-            "Can I take it with milk?", lambda q: QuestionScope(scope="about_prescription")
-        )
-        == "about_prescription"
+    out = classify_question(
+        "दूध के साथ ले सकते हैं?",
+        lambda q: QuestionScope(scope="about_prescription", english="Can I take it with milk?"),
     )
+    assert out.scope == "about_prescription" and out.english == "Can I take it with milk?"
+
+
+def test_hindi_emergency_is_caught_by_rules():
+    def model(_):
+        raise AssertionError("model should not be called")
+
+    assert classify_question("दादी बेहोश हो गई हैं", model).scope == "emergency"
 
 
 SOURCES = {"s1": Source(id="s1", kind="fda-label", title="t", text="Used for fever.")}

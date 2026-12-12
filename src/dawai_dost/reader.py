@@ -56,14 +56,14 @@ def prepare_image(data: bytes) -> tuple[str, str]:
     return base64.b64encode(buf.getvalue()).decode(), digest
 
 
-def gemini_chat(spec: str, api_key: str):
+def gemini_chat(spec: str, api_key: str, retries: int = 1):
     """A Gemini chat model; `name@low` sets the thinking level."""
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     name, _, thinking = spec.partition("@")
     kwargs = {"thinking_level": thinking} if thinking else {}
     return ChatGoogleGenerativeAI(
-        model=name, google_api_key=api_key, temperature=0, max_retries=1, **kwargs
+        model=name, google_api_key=api_key, temperature=0, max_retries=retries, **kwargs
     )
 
 

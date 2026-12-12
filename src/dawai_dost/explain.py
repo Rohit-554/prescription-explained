@@ -16,6 +16,7 @@ from dawai_dost.safety import (
     classify_question,
     judge_prompt,
 )
+from dawai_dost.safety import SOURCE_LIMIT as JUDGE_LIMIT
 
 LANGUAGES = {"en": "simple English", "hi": "simple everyday Hindi in Devanagari script"}
 
@@ -51,8 +52,8 @@ Passages:
 {sources}"""
 
 
-def format_sources(sources: list[Source]) -> str:
-    return "\n\n".join(f"[{s.id}] {s.title}\n{s.text[:2500]}" for s in sources)
+def format_sources(sources: list[Source], limit: int = 2500) -> str:
+    return "\n\n".join(f"[{s.id}] {s.title}\n{s.text[:limit]}" for s in sources)
 
 
 def timing_phrase(r) -> str:
@@ -129,22 +130,24 @@ class Writer:
         retrieve: Callable = top_passages,
     ) -> tuple[list[Claim], str | None]:
         """Returns supported claims, or a fixed refusal when there are none."""
-        scope = classify_question(
+        scoped = classify_question(
             question,
             lambda q: self.scope_model.invoke(
-                [SystemMessage("Classify the patient's question."), HumanMessage(q)],
+                [SystemMessage("Classify the patient's question and translate it to English."),
+                 HumanMessage(q)],
                 config=self.config,
             ),
-        )
+        )  # fmt: skip
         refusals = REFUSALS[language]
-        if scope != "about_prescription":
-            return [], refusals[scope]
-        passages = retrieve(question, sources)
+        if scoped.scope != "about_prescription":
+            return [], refusals[scoped.scope]
+        # English labels are found more reliably with an English query.
+        passages = retrieve(scoped.english or question, sources)
         by_id = {s.id: s for s in passages}
         prompt = ANSWER.format(
             language=LANGUAGES[language],
             medicines=", ".join(ln.label for ln in lines),
-            sources=format_sources(passages),
+            sources=format_sources(passages, limit=JUDGE_LIMIT),
         )
         out: Explanation = self.explain_model.invoke(
             [SystemMessage(prompt), HumanMessage(question)], config=self.config

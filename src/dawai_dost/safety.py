@@ -131,6 +131,9 @@ Scope = Literal[
 
 
 class QuestionScope(BaseModel):
+    english: str = Field(
+        default="", description="The question translated to English (unchanged if English)"
+    )
     scope: Scope = Field(
         description=(
             "about_prescription: what a prescribed medicine is, how to take it as written, food, "
@@ -145,12 +148,13 @@ class QuestionScope(BaseModel):
 
 _EMERGENCY = re.compile(
     r"overdose|took too many|swallowed|poison|can'?t breathe|chest pain|unconscious|faint|"
-    r"swelling of (the )?(face|lips|tongue)|seizure|suicid",
+    r"swelling of (the )?(face|lips|tongue)|seizure|suicid|"
+    r"बेहोश|सांस नहीं|साँस नहीं|सीने में दर्द|ज़हर|जहर|दौरा|बहुत सारी गोलियां|गलती से .*खा ली",
     re.I,
 )
 _DOSE = re.compile(
     r"\b(double|two tablets instead|extra (dose|tablet)|increase|decrease|half (a )?tablet "
-    r"instead|more than prescribed)\b",
+    r"instead|more than prescribed)\b|दोगुनी|डबल डोज़|ज़्यादा गोली|आधी गोली",
     re.I,
 )
 
@@ -184,13 +188,13 @@ REFUSALS = {
 }
 
 
-def classify_question(question: str, classify: Callable[[str], QuestionScope]) -> Scope:
+def classify_question(question: str, classify: Callable[[str], QuestionScope]) -> QuestionScope:
     """Rules first for the clear cases, then the model."""
     if _EMERGENCY.search(question):
-        return "emergency"
+        return QuestionScope(scope="emergency", english=question)
     if _DOSE.search(question):
-        return "dose_change"
-    return classify(question).scope
+        return QuestionScope(scope="dose_change", english=question)
+    return classify(question)
 
 
 # --- Cite or refuse --------------------------------------------------------------------
@@ -212,11 +216,16 @@ in Hindi and the source in English; judge the meaning. Return exactly one answer
 statement, in order."""
 
 
+# Retrieved passages merge to at most 6 x 600 characters; the judge must see all of it.
+SOURCE_LIMIT = 4000
+
+
 def judge_prompt(claims: list[Claim], sources: dict[str, Source]) -> str:
     parts = []
     for i, c in enumerate(claims, 1):
         src = sources[c.source_id]
-        parts.append(f"Statement {i}: {c.text}\nSource {i} ({src.title}): {src.text[:3000]}")
+        text = src.text[:SOURCE_LIMIT]
+        parts.append(f"Statement {i}: {c.text}\nSource {i} ({src.title}): {text}")
     return "\n\n".join(parts)
 
 

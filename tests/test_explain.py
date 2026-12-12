@@ -92,3 +92,26 @@ def test_top_passages_ranks_by_similarity():
         return [[1.0, 0.0] if "food" in t else [0.0, 1.0] for t in texts]
 
     assert [p.id for p in top_passages("food?", [b, a], k=1, embed=embed)] == ["a"]
+
+
+def test_passages_from_one_source_are_merged():
+    long = Source(
+        id="x", kind="fda-label", title="t", text="Alcohol warning. " * 60 + "Food. " * 200
+    )
+
+    def embed(texts):
+        return [[1.0, 0.0]] * len(texts)
+
+    [merged] = top_passages("alcohol?", [long], k=6, embed=embed)
+    assert merged.id == "x" and "Alcohol warning." in merged.text and "Food." in merged.text
+
+
+def test_retrieval_uses_the_english_translation():
+    seen = []
+    w = Writer(
+        RunnableLambda(lambda m: Explanation(claims=[])),
+        RunnableLambda(lambda m: Verdicts(supported=[])),
+        RunnableLambda(lambda m: QuestionScope(scope="about_prescription", english="Alcohol?")),
+    )
+    w.answer("शराब?", [LINE], [ENTRY], "hi", retrieve=lambda q, s: seen.append(q) or s)
+    assert seen == ["Alcohol?"]
