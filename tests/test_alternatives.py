@@ -62,3 +62,27 @@ def test_nothing_cheaper_than_the_cheapest(conn):
 def test_jan_aushadhi_availability(conn):
     assert jan_aushadhi(conn, product(conn, "1")).drug_code == "2"
     assert jan_aushadhi(conn, product(conn, "3")) is None
+
+
+def test_implausibly_cheap_outliers_are_dropped():
+    from dawai_dost.alternatives import cheaper_options as options_for
+    from dawai_dost.models import Product, Salt
+
+    c = sqlite3.connect(":memory:")
+    c.row_factory = sqlite3.Row
+    c.executescript(SCHEMA)
+    salts = '[{"name": "amoxicillin", "strength": "500mg"}]'
+    prices = {"main": 220.0, "a": 200.0, "b": 190.0, "c": 180.0, "d": 150.0, "e": 60.0, "bad": 7.0}
+    for pid, price in prices.items():
+        c.execute(
+            "INSERT INTO products (id, name, name_lower, first_word, price, pack, units, form, "
+            "salts_json, salts_key, moiety_key, names_key, composition_complete, discontinued) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,0)",
+            (pid, pid, pid, pid, price, "strip of 10 tablets", 10, "tablet", salts,
+             "amoxicillin:500mg", "amoxicillin:500mg", "amoxicillin"),
+        )  # fmt: skip
+    main = Product(id="main", name="main", price=220, units=10, form="tablet",
+                   salts=[Salt(name="amoxicillin", strength="500mg")])  # fmt: skip
+    rec = MedicineRecord(name_as_written="x", confidence=SURE)
+    names = [o.product.name for o in options_for(c, main, rec, k=10)]
+    assert "bad" not in names and names[0] == "e"

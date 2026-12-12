@@ -2,6 +2,7 @@
 
 import re
 import sqlite3
+import statistics
 
 from dawai_dost.data.composition import moiety_key, salts_key
 from dawai_dost.data.store import PRODUCT_COLUMNS, product_from_row
@@ -9,6 +10,11 @@ from dawai_dost.models import Alternative, JanAushadhiItem, MedicineRecord, Prod
 
 # Prices below this per tablet are almost always data errors in the source dataset.
 MIN_PLAUSIBLE_PER_UNIT = 0.1
+# A brand under a tenth of the usual price for its composition is a data error, not a deal:
+# amoxicillin-clavulanate listed at 0.70 a tablet against a median of 20. Real cheap generics,
+# such as pantoprazole at 0.74 against 5.80, stay above it.
+MIN_SHARE_OF_MEDIAN = 0.1
+MIN_PRODUCTS_FOR_MEDIAN = 5
 
 
 def units_per_course(record: MedicineRecord) -> float | None:
@@ -41,6 +47,9 @@ def cheaper_options(
     if product.form:
         options = [o for o in options if o.form == product.form]
     options = [o for o in options if (o.price_per_unit or 0) >= MIN_PLAUSIBLE_PER_UNIT]
+    if len(options) >= MIN_PRODUCTS_FOR_MEDIAN:
+        floor = statistics.median(o.price_per_unit for o in options) * MIN_SHARE_OF_MEDIAN
+        options = [o for o in options if o.price_per_unit >= floor]
     current = product.price_per_unit
     if current is not None:
         options = [o for o in options if o.price_per_unit < current * 0.9]

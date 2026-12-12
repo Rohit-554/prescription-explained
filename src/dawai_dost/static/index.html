@@ -4,77 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dawai Dost: understand your prescription</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #1d2433; --muted: #5d6677; --line: #e3e6ec; --bg: #f6f7f9; --card: #fff;
-    --brand: #0f766e; --brand-soft: #e6f4f2; --warn: #b45309; --warn-soft: #fff7e6;
-    --danger: #b91c1c; --danger-soft: #fdecec; --check: #fde68a;
+    --bg: #f3f6f5; --surface: #ffffff; --surface-2: #f8faf9;
+    --ink: #10283a; --ink-2: #33495c; --muted: #6a7b8a; --line: #e2e9e7;
+    --primary: #0d7a72; --primary-600: #09605a; --primary-50: #e7f4f2; --primary-100: #cfe9e5;
+    --sky: #e9f1fb; --sky-ink: #2b5b9a;
+    --amber: #b7791f; --amber-50: #fdf6e7; --amber-ring: #f2c76b;
+    --coral: #c2463a; --coral-50: #fdeeec;
+    --green: #2f855a; --green-50: #eaf6ef;
+    --radius: 18px; --shadow: 0 1px 2px rgba(16,40,58,.04), 0 8px 24px rgba(16,40,58,.06);
+    --font-body: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-head: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
   }
+  html[lang="hi"] { --font-body: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+                    --font-head: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
-         color: var(--ink); background: var(--bg); }
-  header { background: var(--brand); color: #fff; padding: 18px 20px; }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 22px; }
-  header p { margin: 2px 0 0; opacity: .9; font-size: 14px; }
-  .wrap { max-width: 920px; margin: 0 auto; }
-  main { padding: 20px; }
-  .lang button { background: transparent; border: 1px solid #ffffff88; color: #fff; padding: 6px 12px;
-                 border-radius: 999px; cursor: pointer; font-size: 14px; }
-  .lang button.on { background: #fff; color: var(--brand); }
-  .note { background: var(--warn-soft); border: 1px solid #f3d9a4; color: #6b4200; padding: 10px 14px;
-          border-radius: 10px; font-size: 14px; margin-bottom: 18px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-  h2 { font-size: 18px; margin: 0 0 12px; }
-  h3 { font-size: 16px; margin: 0; }
-  .muted { color: var(--muted); font-size: 14px; }
-  button.primary { background: var(--brand); color: #fff; border: 0; padding: 11px 18px; border-radius: 10px;
-                   font-size: 15px; cursor: pointer; }
-  button.primary:disabled { opacity: .5; cursor: default; }
-  button.link { background: none; border: 0; color: var(--brand); cursor: pointer; padding: 0; font-size: 14px; }
-  .drop { border: 2px dashed #b8c2cf; border-radius: 14px; padding: 26px; text-align: center; cursor: pointer; background: #fbfcfd; }
-  .drop img { max-width: 100%; max-height: 320px; border-radius: 8px; margin-top: 12px; }
+  body { margin: 0; font: 15.5px/1.6 var(--font-body); color: var(--ink); background:
+         radial-gradient(1200px 500px at 90% -10%, #dff0ec 0%, transparent 60%),
+         radial-gradient(900px 400px at -10% 10%, #e6eef8 0%, transparent 55%), var(--bg);
+         min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-head); color: var(--ink); letter-spacing: -.01em; }
+  a { color: var(--primary); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .hidden { display: none !important; }
+  svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8;
+          stroke-linecap: round; stroke-linejoin: round; }
+
+  /* header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.82);
+           backdrop-filter: saturate(160%) blur(12px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .logo { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff;
+          background: linear-gradient(135deg, #12988d, #0b6c66); box-shadow: 0 4px 12px rgba(13,122,114,.3); }
+  .logo svg { width: 20px; height: 20px; stroke: #fff; }
+  .brand b { font-family: var(--font-head); font-size: 18px; font-weight: 800; display: block; line-height: 1.1; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .seg { display: inline-flex; background: #eef3f2; border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+                font: 600 13px var(--font-body); color: var(--ink-2); }
+  .seg button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(16,40,58,.12); }
+
+  /* stepper */
+  .stepper { display: flex; gap: 8px; margin: 28px 0 22px; flex-wrap: wrap; }
+  .step { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px;
+          background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; font-weight: 500; }
+  .step .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+             background: #edf2f1; font-weight: 700; font-size: 12px; }
+  .step.on { color: var(--primary-600); border-color: var(--primary-100); background: var(--primary-50); }
+  .step.on .n { background: var(--primary); color: #fff; }
+  .step.done .n { background: var(--primary-100); color: var(--primary-600); }
+
+  /* cards */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow); padding: 24px; margin-bottom: 18px; }
+  .card h2 { font-size: 19px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .card h2 .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+                 background: var(--primary-50); color: var(--primary); }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: var(--primary); }
+  .hero p.lead { color: var(--ink-2); font-size: 16.5px; margin: 0 0 22px; max-width: 46ch; }
+  .trust { display: grid; gap: 12px; }
+  .trust > div { display: flex; gap: 12px; align-items: flex-start; }
+  .trust .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .trust b { display: block; font-size: 14.5px; }
+  .trust span:not(.ic) { color: var(--muted); font-size: 13.5px; }
+  .t1 { background: var(--primary-50); color: var(--primary); }
+  .t2 { background: var(--sky); color: var(--sky-ink); }
+  .t3 { background: var(--amber-50); color: var(--amber); }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+
+  .drop { border: 1.5px dashed #b9cfca; border-radius: 16px; padding: 30px 20px; text-align: center; cursor: pointer;
+          background: linear-gradient(180deg, #fbfdfc, #f3f9f7); transition: .15s; }
+  .drop:hover, .drop.over { border-color: var(--primary); background: var(--primary-50); }
+  .drop .big { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 12px; display: grid; place-items: center;
+               background: #fff; color: var(--primary); box-shadow: var(--shadow); }
+  .drop .big svg { width: 26px; height: 26px; }
+  .drop b { display: block; font-family: var(--font-head); font-size: 16px; }
+  .drop img { max-width: 100%; max-height: 260px; border-radius: 12px; display: block; margin: 0 auto; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer;
+         font: 600 15px var(--font-body); padding: 12px 20px; border-radius: 12px; text-decoration: none; transition: .15s; }
+  .btn.primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(13,122,114,.25); }
+  .btn.primary:hover { background: var(--primary-600); }
+  .btn.primary:disabled { opacity: .45; box-shadow: none; cursor: default; }
+  .btn.ghost { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--primary-100); color: var(--primary); }
+  .btn.block { width: 100%; }
+  .link { background: none; border: 0; color: var(--primary); cursor: pointer; padding: 0; font: 600 14px var(--font-body);
+          display: inline-flex; gap: 6px; align-items: center; }
+  .error { color: var(--coral); margin-top: 12px; font-size: 14px; }
   .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff8; border-top-color: #fff;
-             border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .error { color: var(--danger); margin-top: 10px; }
+
+  /* progress overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(243,246,245,.86); backdrop-filter: blur(6px);
+             display: grid; place-items: center; z-index: 20; }
+  .overlay .box { background: #fff; border-radius: 20px; box-shadow: var(--shadow); padding: 28px 32px; text-align: center; width: min(360px, 90vw); }
+  .pulse { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; background: var(--primary-50);
+           display: grid; place-items: center; color: var(--primary); animation: pulse 1.6s ease-in-out infinite; }
+  .pulse svg { width: 26px; height: 26px; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(13,122,114,.25); } 50% { box-shadow: 0 0 0 14px rgba(13,122,114,0); } }
+  .overlay b { font-family: var(--font-head); font-size: 17px; display: block; }
+  .bar { height: 6px; background: #edf2f1; border-radius: 6px; overflow: hidden; margin-top: 16px; }
+  .bar i { display: block; height: 100%; width: 30%; background: var(--primary); border-radius: 6px; animation: slide 1.4s ease-in-out infinite; }
+  @keyframes slide { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+
   /* confirm */
-  .line { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-  .written { font-family: ui-monospace, Consolas, monospace; background: #f1f3f6; padding: 2px 8px; border-radius: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
-  label.f { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
-  input, select { font: inherit; padding: 7px 9px; border: 1px solid #cfd5de; border-radius: 8px; background: #fff; }
-  .flag { outline: 3px solid var(--check); outline-offset: 1px; }
-  .flagtext { color: #8a5a00; font-size: 13px; margin-top: 6px; }
-  .pick { width: 100%; }
+  .line { border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; background: var(--surface-2); }
+  .line-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .written { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13.5px; background: #fff;
+             border: 1px solid var(--line); padding: 3px 10px; border-radius: 8px; color: var(--ink); }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr) 1fr 1.3fr 1.3fr; gap: 10px; margin-top: 12px; }
+  @media (max-width: 820px) { .fields { grid-template-columns: repeat(3, 1fr); } }
+  label.f { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  label.f .lbl { display: flex; align-items: center; gap: 5px; }
+  label.f .lbl svg { width: 14px; height: 14px; }
+  input, select { font: 500 14.5px var(--font-body); color: var(--ink); padding: 9px 11px; border: 1px solid #d5dfdc;
+                  border-radius: 10px; background: #fff; width: 100%; outline: none; transition: .12s; }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-50); }
+  .flag { border-color: var(--amber-ring) !important; background: var(--amber-50) !important; }
+  .chip-check { display: inline-flex; align-items: center; gap: 6px; background: var(--amber-50); color: var(--amber);
+                border: 1px solid #f6dfa8; border-radius: 999px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; margin-top: 10px; }
+  .sos { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 12px; color: var(--ink-2); cursor: pointer; }
+  .sos input { width: 17px; height: 17px; accent-color: var(--primary); }
+
   /* results */
-  .warn { border-color: #f1b4b4; background: var(--danger-soft); }
-  .warn li { margin-bottom: 6px; }
-  .med h3 small { font-weight: normal; color: var(--muted); }
-  .salts { font-size: 14px; color: var(--muted); margin: 4px 0 10px; }
-  .claims p { margin: 6px 0; }
-  sup a { text-decoration: none; color: var(--brand); font-size: 11px; font-weight: 600; margin-left: 2px; }
-  .badge { display: inline-block; background: var(--brand-soft); color: var(--brand); border-radius: 999px;
-           padding: 2px 10px; font-size: 13px; margin: 4px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  .save { color: var(--brand); font-weight: 600; }
-  .sources li { font-size: 13px; margin-bottom: 6px; color: var(--muted); }
-  .sources li:target { background: var(--check); }
-  .answer { margin-top: 12px; }
-  .hidden { display: none; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 820px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+  .stat .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 10px; }
+  .stat b { font-family: var(--font-head); font-size: 24px; display: block; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .alert { border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; border: 1px solid #f3c9c3; background: var(--coral-50); }
+  .alert h3 { margin: 0 0 8px; font-size: 16px; color: var(--coral); display: flex; gap: 8px; align-items: center; }
+  .alert ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
+  .alert li { margin-bottom: 6px; }
+  .alert.soft { background: var(--amber-50); border-color: #f6dfa8; }
+  .alert.soft h3 { color: var(--amber); }
+
+  .med { padding: 0; overflow: hidden; }
+  .med-head { padding: 20px 24px; display: flex; gap: 14px; align-items: flex-start; border-bottom: 1px solid var(--line);
+              background: linear-gradient(180deg, #fbfdfc, #fff); }
+  .pill { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none;
+          background: var(--primary-50); color: var(--primary); }
+  .pill svg { width: 22px; height: 22px; }
+  .med-head h3 { margin: 0; font-size: 18px; }
+  .med-head .as { color: var(--muted); font-size: 13px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 10px;
+         border-radius: 999px; background: #eef3f2; color: var(--ink-2); }
+  .tag svg { width: 13px; height: 13px; }
+  .tag.salt { background: var(--sky); color: var(--sky-ink); }
+  .tag.dose { background: var(--primary-50); color: var(--primary-600); }
+  .med-body { display: grid; grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 820px) { .med-body { grid-template-columns: 1fr; } }
+  .med-body > div { padding: 18px 24px; }
+  .med-body > div + div { border-left: 1px solid var(--line); background: var(--surface-2); }
+  @media (max-width: 820px) { .med-body > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+  .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+  .claims { list-style: none; padding: 0; margin: 0; }
+  .claims li { position: relative; padding-left: 18px; margin-bottom: 9px; color: var(--ink-2); }
+  .claims li::before { content: ""; position: absolute; left: 2px; top: .65em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); opacity: .6; }
+  sup a { text-decoration: none; font-size: 10.5px; font-weight: 700; color: var(--primary); background: var(--primary-50);
+          border-radius: 5px; padding: 0 5px; margin-left: 3px; }
+  .alt { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .alt:last-of-type { border-bottom: 0; }
+  .alt b { font-weight: 600; }
+  .save { color: var(--green); font-weight: 700; font-size: 13px; text-align: right; white-space: nowrap; }
+  .ja { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+        background: var(--green-50); color: var(--green); font-size: 13.5px; }
+  .ja svg { margin-top: 2px; }
+
+  /* schedule */
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .slots { grid-template-columns: 1fr; } }
+  .slot { border-radius: 16px; padding: 16px; border: 1px solid var(--line); background: var(--surface-2); }
+  .slot-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .slot-h b { font-family: var(--font-head); display: flex; align-items: center; gap: 8px; }
+  .slot-h .time { font-weight: 700; color: var(--primary-600); background: var(--primary-50); padding: 2px 9px; border-radius: 8px; font-size: 13px; }
+  .slot.morning .slot-h svg { color: #d69e2e; } .slot.afternoon .slot-h svg { color: #dd6b20; } .slot.night .slot-h svg { color: #5a67d8; }
+  .dose { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; font-size: 14px; }
+  .dose b { display: block; font-weight: 600; }
+  .dose span { color: var(--muted); font-size: 12.5px; }
+  .empty { color: var(--muted); font-size: 13px; font-style: italic; }
+
+  /* ask */
+  .suggest { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .suggest button { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); border-radius: 999px;
+                    padding: 6px 12px; font: 500 13px var(--font-body); cursor: pointer; }
+  .suggest button:hover { border-color: var(--primary-100); color: var(--primary); }
+  .askbar { display: flex; gap: 10px; }
+  .askbar input { flex: 1; }
+  .thread { margin-top: 16px; display: grid; gap: 10px; }
+  .bubble { max-width: 88%; padding: 12px 15px; border-radius: 16px; font-size: 14.5px; }
+  .bubble.q { justify-self: end; background: var(--primary); color: #fff; border-bottom-right-radius: 5px; }
+  .bubble.a { justify-self: start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 5px; color: var(--ink-2); }
+  .bubble.a p { margin: 0 0 6px; } .bubble.a p:last-child { margin: 0; }
+  .bubble.refuse { background: var(--amber-50); border-color: #f6dfa8; color: #7a5212; }
+
+  details.sources summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.sources summary::-webkit-details-marker { display: none; }
+  details.sources[open] summary > svg { transform: rotate(180deg); }
+  .sources ol { padding-left: 22px; margin: 14px 0 0; }
+  .sources li { font-size: 13px; margin-bottom: 10px; color: var(--muted); }
+  .sources li b { color: var(--ink-2); }
+  .sources li:target { background: var(--amber-50); border-radius: 8px; }
+
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 0 40px; }
+  .note { display: flex; gap: 10px; align-items: flex-start; background: var(--sky); color: var(--sky-ink);
+          border-radius: 14px; padding: 12px 14px; font-size: 13.5px; margin-top: 18px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.5 3 3 6 6 7.5M11 5c-.8 3.6-3.6 6.6-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0M12 3v6M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 0-4 3-4 7 0 2 1 3 2 3h2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></symbol>
+</svg>
+
 <header>
   <div class="wrap">
-    <div>
-      <h1>Dawai Dost</h1>
-      <p data-t="tagline"></p>
-    </div>
-    <div class="lang">
+    <a class="brand" href="/">
+      <span class="logo"><svg class="i"><use href="#i-cross"/></svg></span>
+      <span><b>Dawai Dost</b><small data-t="brandSub"></small></span>
+    </a>
+    <div class="seg lang">
       <button data-lang="en">English</button>
       <button data-lang="hi">हिंदी</button>
     </div>
@@ -82,126 +264,208 @@
 </header>
 
 <main class="wrap">
-  <div class="note" data-t="disclaimer"></div>
+  <div class="stepper">
+    <div class="step" data-step="1"><span class="n">1</span><span data-t="s1"></span></div>
+    <div class="step" data-step="2"><span class="n">2</span><span data-t="s2"></span></div>
+    <div class="step" data-step="3"><span class="n">3</span><span data-t="s3"></span></div>
+  </div>
 
-  <section id="step-upload" class="card">
-    <h2 data-t="uploadTitle"></h2>
-    <div class="drop" id="drop">
-      <div data-t="uploadHint"></div>
-      <img id="preview" class="hidden" alt="">
+  <section id="step-upload">
+    <div class="hero">
+      <div>
+        <h1 data-th="heroTitle"></h1>
+        <p class="lead" data-t="heroLead"></p>
+        <div class="trust">
+          <div><span class="ic t1"><svg class="i"><use href="#i-shield"/></svg></span><div><b data-t="tr1"></b><span data-t="tr1s"></span></div></div>
+          <div><span class="ic t2"><svg class="i"><use href="#i-eye"/></svg></span><div><b data-t="tr2"></b><span data-t="tr2s"></span></div></div>
+          <div><span class="ic t3"><svg class="i"><use href="#i-lang"/></svg></span><div><b data-t="tr3"></b><span data-t="tr3s"></span></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="drop" id="drop">
+          <div id="dropEmpty">
+            <div class="big"><svg class="i"><use href="#i-camera"/></svg></div>
+            <b data-t="uploadHint"></b>
+            <span class="muted" data-t="uploadSub"></span>
+          </div>
+          <img id="preview" class="hidden" alt="">
+        </div>
+        <input type="file" id="file" accept="image/*" class="hidden">
+        <button class="btn primary block" id="readBtn" disabled style="margin-top:14px" data-t="readBtn"></button>
+        <p class="muted" style="text-align:center;margin:10px 0 0" data-t="privacy"></p>
+        <div class="error" id="uploadError"></div>
+      </div>
     </div>
-    <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
-    <div class="row" style="margin-top:14px">
-      <button class="primary" id="readBtn" disabled data-t="readBtn"></button>
-      <span class="muted" data-t="privacy"></span>
-    </div>
-    <div class="error" id="uploadError"></div>
   </section>
 
   <section id="step-confirm" class="card hidden">
-    <h2 data-t="confirmTitle"></h2>
-    <p class="muted" data-t="confirmHint"></p>
+    <h2><span class="ic"><svg class="i"><use href="#i-eye"/></svg></span><span data-t="confirmTitle"></span></h2>
+    <p class="sub" data-t="confirmHint"></p>
     <div id="lines"></div>
-    <button class="link" id="addLine" data-t="addLine"></button>
-    <div class="row" style="margin-top:16px">
-      <button class="primary" id="confirmBtn" data-t="confirmBtn"></button>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <button class="link" id="addLine"><svg class="i"><use href="#i-plus"/></svg><span data-t="addLine"></span></button>
+      <button class="btn primary" id="confirmBtn" data-t="confirmBtn"></button>
     </div>
     <div class="error" id="confirmError"></div>
   </section>
 
   <section id="step-results" class="hidden">
+    <div class="summary" id="summary"></div>
     <div id="warnings"></div>
     <div id="meds"></div>
+
     <div class="card">
-      <h2 data-t="scheduleTitle"></h2>
+      <div class="row" style="justify-content:space-between;margin-bottom:16px">
+        <h2 style="margin:0"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><span data-t="scheduleTitle"></span></h2>
+        <a id="icsLink" class="btn ghost"><svg class="i"><use href="#i-cal"/></svg><span data-t="calendar"></span></a>
+      </div>
       <div id="schedule"></div>
-      <div class="row" style="margin-top:12px">
-        <a id="icsLink" class="primary" style="text-decoration:none;display:inline-block;background:var(--brand);color:#fff;padding:10px 16px;border-radius:10px" data-t="calendar"></a>
-      </div>
     </div>
+
     <div class="card">
-      <h2 data-t="askTitle"></h2>
-      <div class="row">
-        <input id="question" style="flex:1;min-width:220px" data-tp="askPlaceholder">
-        <button class="primary" id="askBtn" data-t="askBtn"></button>
+      <h2><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><span data-t="askTitle"></span></h2>
+      <p class="sub" data-t="askSub"></p>
+      <div class="suggest" id="suggest"></div>
+      <div class="askbar">
+        <input id="question" data-tp="askPlaceholder">
+        <button class="btn primary" id="askBtn" data-t="askBtn"></button>
       </div>
-      <div class="answer" id="answer"></div>
+      <div class="thread" id="thread"></div>
     </div>
-    <div class="card">
-      <h2 data-t="sourcesTitle"></h2>
-      <ol class="sources" id="sources"></ol>
+
+    <details class="card sources">
+      <summary><h2 style="margin:0"><span class="ic"><svg class="i"><use href="#i-book"/></svg></span><span data-t="sourcesTitle"></span></h2>
+        <svg class="i"><use href="#i-down"/></svg></summary>
+      <ol id="sources"></ol>
+    </details>
+
+    <div class="row" style="justify-content:center">
+      <button class="btn ghost" id="again"><svg class="i"><use href="#i-redo"/></svg><span data-t="again"></span></button>
     </div>
-    <button class="link" id="again" data-t="again"></button>
   </section>
+
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span data-t="disclaimer"></span></div>
 </main>
+<footer data-t="footer"></footer>
+
+<div class="overlay hidden" id="overlay">
+  <div class="box">
+    <div class="pulse"><svg class="i"><use href="#i-pill"/></svg></div>
+    <b id="overlayTitle"></b>
+    <span class="muted" id="overlayStep"></span>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
 
 <script>
 const T = {
   en: {
-    tagline: "Photograph a prescription and understand it.",
-    disclaimer: "Dawai Dost explains what your doctor wrote. It is not medical advice and does not replace your doctor or pharmacist. Every statement shows where it came from.",
-    uploadTitle: "1. Photo of the prescription", uploadHint: "Tap to take a photo or choose one",
-    readBtn: "Read prescription", reading: "Reading…", privacy: "The photo is not stored after reading.",
-    confirmTitle: "2. Check what we read", confirmHint: "Compare with the paper. Fix anything that is wrong. Highlighted fields need a careful look.",
+    brandSub: "Your prescription, explained", s1: "Photo", s2: "Check", s3: "Understand",
+    heroTitle: "Understand your prescription <em>in a minute</em>",
+    heroLead: "Take a photo of the doctor's prescription. We'll explain each medicine, build a daily schedule, and find cheaper options with the same ingredients.",
+    tr1: "Every fact has a source", tr1s: "Anything we can't back up is left out, not guessed.",
+    tr2: "You check before we explain", tr2s: "Compare our reading with the paper and fix anything.",
+    tr3: "Hindi or English", tr3s: "Switch any time, at the top of the page.",
+    uploadHint: "Take or choose a photo", uploadSub: "Flat, well lit, all medicines visible",
+    readBtn: "Read prescription", privacy: "The photo is not kept after reading.",
+    readingT: "Reading the prescription", readingS: ["Looking at the handwriting…", "Finding each medicine…", "Matching brands and salts…"],
+    workingT: "Preparing your results", workingS: ["Gathering medicine information…", "Checking for duplicates and clashes…", "Finding cheaper options…", "Writing explanations…"],
+    confirmTitle: "Check what we read", confirmHint: "Compare with the paper. Fields marked in yellow need a careful look.",
     written: "Written", medicine: "Medicine", morning: "Morning", afternoon: "Afternoon", night: "Night",
-    sos: "Only when needed (SOS)", food: "Food", days: "Days", dose: "Amount each time",
+    sos: "Only when needed (SOS)", food: "Food", days: "Days", dose: "Each time",
     foodNone: "Not written", before: "Before food", after: "After food", with: "With food",
-    remove: "Remove this line", typeSalt: "Not listed: type the name on the strip…", saltPrompt: "Type the medicine and strength printed on the strip, e.g. Atorvastatin 10mg",
-    checkThis: "Please check: ", fMedicine: "which medicine", fname: "name", fdose: "amount", ftiming: "timing", fduration: "days",
-    addLine: "+ Add a medicine we missed", addPrompt: "Medicine name as written",
-    confirmBtn: "Looks right, continue", working: "Working…",
-    warnTitle: "Please check with your doctor or pharmacist",
-    usedAs: "Written as", contains: "Contains", noExplain: "We could not find cited information for this medicine.",
-    cheaper: "Cheaper options with the same ingredients", price: "Price", perUnit: "per unit", saves: "Saves about",
-    forCourse: "for this course", noCheaper: "No cheaper brand found in our data.",
-    ja: "Also available at Jan Aushadhi Kendras as", priceNote: "Prices are approximate, from a community dataset. Ask the pharmacist before switching.",
-    scheduleTitle: "Daily schedule", time: "Time", take: "Take", forDays: "For", ongoing: "ongoing", dayUnit: "days",
-    sosList: "Only when needed:", calendar: "Add reminders to my calendar",
-    askTitle: "Ask about these medicines", askPlaceholder: "e.g. Can I take this with milk?", askBtn: "Ask",
-    sourcesTitle: "Sources", again: "Read another prescription", noRx: "This does not look like a prescription. Try a clearer photo.",
+    remove: "Remove", typeSalt: "Not listed: type the name on the strip…", saltPrompt: "Type the medicine and strength printed on the strip, e.g. Atorvastatin 10mg",
+    checkThis: "Please check", fmedicine: "which medicine", fname: "name", fdose: "amount", ftiming: "timing", fduration: "days",
+    addLine: "Add a medicine we missed", addPrompt: "Medicine name as written",
+    confirmBtn: "Looks right, continue",
+    statMeds: "medicines", statDoses: "doses a day", statWarn: "things to check", statSave: "possible saving",
+    warnTitle: "Please check with your doctor or pharmacist", noteTitle: "Good to know",
+    usedAs: "Written as", noExplain: "We could not find cited information for this medicine.",
+    about: "About this medicine", cheaper: "Cheaper, same ingredients", perUnit: "/ unit",
+    saves: "Save", noCheaper: "This is already among the cheapest in our data.",
+    ja: "Also at Jan Aushadhi Kendras", priceNote: "Prices are approximate. Ask your pharmacist before switching brands.",
+    scheduleTitle: "Daily schedule", dayUnit: "days", ongoing: "ongoing", noDose: "Nothing",
+    sosList: "Only when needed", calendar: "Add to calendar",
+    askTitle: "Ask about these medicines", askSub: "Answers come only from the medicine information above.",
+    askPlaceholder: "e.g. Can I take this with milk?", askBtn: "Ask",
+    sugg: ["Can I drink alcohol with these?", "What are the common side effects?", "Should I take these before or after food?"],
+    sourcesTitle: "Sources", again: "Read another prescription", noRx: "This doesn't look like a prescription. Try a clearer photo.",
+    disclaimer: "Dawai Dost explains what your doctor wrote. It is not medical advice and does not replace your doctor or pharmacist. In an emergency, call 112.",
+    footer: "Data: Indian Medicine Dataset · PMBJP Jan Aushadhi list · openFDA drug labels",
     slots: { morning: "Morning", afternoon: "Afternoon", night: "Night" },
   },
   hi: {
-    tagline: "पर्चे की फ़ोटो लें और उसे समझें।",
-    disclaimer: "दवा दोस्त आपके डॉक्टर के लिखे को समझाता है। यह चिकित्सा सलाह नहीं है और डॉक्टर या फ़ार्मासिस्ट की जगह नहीं लेता। हर बात के साथ उसका स्रोत दिखाया जाता है।",
-    uploadTitle: "1. पर्चे की फ़ोटो", uploadHint: "फ़ोटो लेने या चुनने के लिए टैप करें",
-    readBtn: "पर्चा पढ़ें", reading: "पढ़ रहे हैं…", privacy: "पढ़ने के बाद फ़ोटो सेव नहीं की जाती।",
-    confirmTitle: "2. जाँचें कि हमने क्या पढ़ा", confirmHint: "काग़ज़ से मिलाएँ। जो ग़लत है उसे ठीक करें। पीले हिस्से ध्यान से देखें।",
+    brandSub: "आपका पर्चा, आसान भाषा में", s1: "फ़ोटो", s2: "जाँच", s3: "समझें",
+    heroTitle: "अपना पर्चा <em>एक मिनट में</em> समझें",
+    heroLead: "डॉक्टर के पर्चे की फ़ोटो लें। हम हर दवा समझाएँगे, रोज़ का समय बनाएँगे, और उन्हीं तत्वों वाली सस्ती दवाएँ ढूँढेंगे।",
+    tr1: "हर बात का स्रोत", tr1s: "जो बात साबित न हो, वह हम नहीं लिखते।",
+    tr2: "पहले आप जाँचें", tr2s: "हमने जो पढ़ा उसे पर्चे से मिलाएँ और ठीक करें।",
+    tr3: "हिंदी या अंग्रेज़ी", tr3s: "ऊपर से कभी भी भाषा बदलें।",
+    uploadHint: "फ़ोटो लें या चुनें", uploadSub: "सीधा, रोशनी में, सभी दवाएँ दिखें",
+    readBtn: "पर्चा पढ़ें", privacy: "पढ़ने के बाद फ़ोटो नहीं रखी जाती।",
+    readingT: "पर्चा पढ़ रहे हैं", readingS: ["लिखावट देख रहे हैं…", "हर दवा ढूँढ रहे हैं…", "ब्रांड और साल्ट मिला रहे हैं…"],
+    workingT: "नतीजे तैयार हो रहे हैं", workingS: ["दवा की जानकारी जुटा रहे हैं…", "दोहराव और टकराव जाँच रहे हैं…", "सस्ते विकल्प ढूँढ रहे हैं…", "समझाने वाली बातें लिख रहे हैं…"],
+    confirmTitle: "जाँचें कि हमने क्या पढ़ा", confirmHint: "काग़ज़ से मिलाएँ। पीले हिस्से ध्यान से देखें।",
     written: "लिखा है", medicine: "दवा", morning: "सुबह", afternoon: "दोपहर", night: "रात",
-    sos: "सिर्फ़ ज़रूरत पड़ने पर (SOS)", food: "खाना", days: "दिन", dose: "हर बार कितना",
+    sos: "सिर्फ़ ज़रूरत पड़ने पर (SOS)", food: "खाना", days: "दिन", dose: "हर बार",
     foodNone: "नहीं लिखा", before: "खाने से पहले", after: "खाने के बाद", with: "खाने के साथ",
-    remove: "यह लाइन हटाएँ", typeSalt: "सूची में नहीं: पत्ते पर लिखा नाम लिखें…", saltPrompt: "पत्ते पर छपी दवा और मात्रा लिखें, जैसे Atorvastatin 10mg",
-    checkThis: "कृपया जाँचें: ", fMedicine: "कौन सी दवा", fname: "नाम", fdose: "मात्रा", ftiming: "समय", fduration: "दिन",
-    addLine: "+ छूटी हुई दवा जोड़ें", addPrompt: "दवा का नाम जैसा लिखा है",
-    confirmBtn: "सही है, आगे बढ़ें", working: "काम चल रहा है…",
-    warnTitle: "कृपया अपने डॉक्टर या फ़ार्मासिस्ट से पूछें",
-    usedAs: "लिखा है", contains: "इसमें है", noExplain: "इस दवा के लिए स्रोत वाली जानकारी नहीं मिली।",
-    cheaper: "इन्हीं तत्वों वाली सस्ती दवाएँ", price: "दाम", perUnit: "प्रति गोली", saves: "लगभग बचत",
-    forCourse: "इस कोर्स में", noCheaper: "हमारे डेटा में इससे सस्ती दवा नहीं मिली।",
-    ja: "जन औषधि केंद्र पर भी मिलती है:", priceNote: "दाम अनुमानित हैं। दवा बदलने से पहले फ़ार्मासिस्ट से पूछें।",
-    scheduleTitle: "रोज़ का समय", time: "समय", take: "दवा", forDays: "कितने दिन", ongoing: "चालू", dayUnit: "दिन",
-    sosList: "सिर्फ़ ज़रूरत पड़ने पर:", calendar: "कैलेंडर में रिमाइंडर जोड़ें",
-    askTitle: "इन दवाओं के बारे में पूछें", askPlaceholder: "जैसे: क्या इसे दूध के साथ ले सकते हैं?", askBtn: "पूछें",
+    remove: "हटाएँ", typeSalt: "सूची में नहीं: पत्ते पर लिखा नाम लिखें…", saltPrompt: "पत्ते पर छपी दवा और मात्रा लिखें, जैसे Atorvastatin 10mg",
+    checkThis: "कृपया जाँचें", fmedicine: "कौन सी दवा", fname: "नाम", fdose: "मात्रा", ftiming: "समय", fduration: "दिन",
+    addLine: "छूटी हुई दवा जोड़ें", addPrompt: "दवा का नाम जैसा लिखा है",
+    confirmBtn: "सही है, आगे बढ़ें",
+    statMeds: "दवाएँ", statDoses: "खुराक रोज़", statWarn: "जाँचने लायक बातें", statSave: "संभावित बचत",
+    warnTitle: "कृपया अपने डॉक्टर या फ़ार्मासिस्ट से पूछें", noteTitle: "ध्यान दें",
+    usedAs: "लिखा है", noExplain: "इस दवा के लिए स्रोत वाली जानकारी नहीं मिली।",
+    about: "इस दवा के बारे में", cheaper: "सस्ती, वही तत्व", perUnit: "/ गोली",
+    saves: "बचत", noCheaper: "हमारे डेटा में यह पहले से सबसे सस्ती में है।",
+    ja: "जन औषधि केंद्र पर भी मिलती है", priceNote: "दाम अनुमानित हैं। ब्रांड बदलने से पहले फ़ार्मासिस्ट से पूछें।",
+    scheduleTitle: "रोज़ का समय", dayUnit: "दिन", ongoing: "चालू", noDose: "कुछ नहीं",
+    sosList: "सिर्फ़ ज़रूरत पड़ने पर", calendar: "कैलेंडर में जोड़ें",
+    askTitle: "इन दवाओं के बारे में पूछें", askSub: "जवाब सिर्फ़ ऊपर दी गई दवा जानकारी से आते हैं।",
+    askPlaceholder: "जैसे: क्या इसे दूध के साथ ले सकते हैं?", askBtn: "पूछें",
+    sugg: ["क्या इनके साथ शराब पी सकते हैं?", "आम साइड इफ़ेक्ट क्या हैं?", "खाने से पहले लें या बाद में?"],
     sourcesTitle: "स्रोत", again: "दूसरा पर्चा पढ़ें", noRx: "यह पर्चा नहीं लगता। साफ़ फ़ोटो लें।",
+    disclaimer: "दवा दोस्त आपके डॉक्टर के लिखे को समझाता है। यह चिकित्सा सलाह नहीं है और डॉक्टर या फ़ार्मासिस्ट की जगह नहीं लेता। आपात स्थिति में 112 पर कॉल करें।",
+    footer: "डेटा: Indian Medicine Dataset · PMBJP जन औषधि सूची · openFDA दवा लेबल",
     slots: { morning: "सुबह", afternoon: "दोपहर", night: "रात" },
   },
 };
 
-let lang = localStorage.getItem("lang") || "en";
-let run = null, photo = null, lines = [], sourceOrder = [];
+const urlLang = new URLSearchParams(location.search).get("lang");
+let lang = ["en", "hi"].includes(urlLang) ? urlLang : localStorage.getItem("lang") || "en";
+let run = null, photo = null, lines = [], sourceOrder = [], result = null, overlayTimer = null;
 const $ = (id) => document.getElementById(id);
 const t = (k) => T[lang][k] ?? k;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (name) => `<svg class="i"><use href="#i-${name}"/></svg>`;
+const SLOT_ICON = { morning: "sun", afternoon: "sunset", night: "moon" };
 
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll("[data-th]").forEach((el) => (el.innerHTML = t(el.dataset.th)));
   document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
   document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  $("suggest").innerHTML = t("sugg").map((s) => `<button>${esc(s)}</button>`).join("");
   if (!$("step-confirm").classList.contains("hidden")) renderLines();
+  if (result) renderResults(result);
 }
 document.querySelectorAll(".lang button").forEach((b) =>
   b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem("lang", lang); applyLang(); }));
+
+function setStep(n) {
+  document.querySelectorAll(".step").forEach((s) => {
+    const k = Number(s.dataset.step);
+    s.classList.toggle("on", k === n); s.classList.toggle("done", k < n);
+  });
+}
+function showOverlay(kind) {
+  const steps = t(kind + "S"); let i = 0;
+  $("overlayTitle").textContent = t(kind + "T"); $("overlayStep").textContent = steps[0];
+  $("overlay").classList.remove("hidden");
+  overlayTimer = setInterval(() => { i = Math.min(i + 1, steps.length - 1); $("overlayStep").textContent = steps[i]; }, 2200);
+}
+function hideOverlay() { clearInterval(overlayTimer); $("overlay").classList.add("hidden"); }
 
 async function api(path, opts = {}) {
   const res = await fetch(path, opts);
@@ -209,70 +473,68 @@ async function api(path, opts = {}) {
   if (!res.ok) throw new Error(body.detail || res.statusText);
   return body;
 }
-function busy(btn, on, label) {
-  btn.disabled = on;
-  btn.innerHTML = on ? `<span class="spinner"></span>${esc(t(label))}` : esc(t(btn.dataset.t));
-}
 
-// 1. Upload
+// 1. Photo
 $("drop").addEventListener("click", () => $("file").click());
-$("file").addEventListener("change", () => {
-  photo = $("file").files[0];
-  if (!photo) return;
-  $("preview").src = URL.createObjectURL(photo);
-  $("preview").classList.remove("hidden");
+["dragover", "dragenter"].forEach((e) => $("drop").addEventListener(e, (ev) => { ev.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((e) => $("drop").addEventListener(e, () => $("drop").classList.remove("over")));
+$("drop").addEventListener("drop", (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) setPhoto(ev.dataTransfer.files[0]); });
+$("file").addEventListener("change", () => $("file").files[0] && setPhoto($("file").files[0]));
+function setPhoto(f) {
+  photo = f;
+  $("preview").src = URL.createObjectURL(f);
+  $("preview").classList.remove("hidden"); $("dropEmpty").classList.add("hidden");
   $("readBtn").disabled = false;
-});
+}
 $("readBtn").addEventListener("click", async () => {
   $("uploadError").textContent = "";
-  busy($("readBtn"), true, "reading");
+  showOverlay("reading");
   try {
     const fd = new FormData();
-    fd.append("image", photo);
-    fd.append("language", lang);
+    fd.append("image", photo); fd.append("language", lang);
     const out = await api("/api/runs", { method: "POST", body: fd });
     if (out.status === "not_prescription") { $("uploadError").textContent = t("noRx"); return; }
     run = out.id;
     lines = out.lines.map((l, i) => ({ ...l, index: i, pick: l.chosen ? l.chosen.id : "" }));
     renderLines();
+    $("step-upload").classList.add("hidden");
     $("step-confirm").classList.remove("hidden");
-    $("step-confirm").scrollIntoView({ behavior: "smooth" });
+    setStep(2); window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (e) { $("uploadError").textContent = e.message; }
-  finally { busy($("readBtn"), false); }
+  finally { hideOverlay(); }
 });
 
-// 2. Confirm
-function saltText(p) {
-  return p.salts.map((s) => `${s.name}${s.strength ? " " + s.strength : ""}`).join(" + ");
-}
+// 2. Check
+const saltText = (p) => p.salts.map((s) => `${s.name}${s.strength ? " " + s.strength : ""}`).join(" + ");
+const title = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 function renderLines() {
   $("lines").innerHTML = lines.filter((l) => !l.removed).map((l) => {
     const r = l.record, chk = new Set(l.check || []);
     const flag = (f) => (chk.has(f) ? "flag" : "");
     const opts = (l.candidates || []).map((c) =>
-      `<option value="${esc(c.id)}" ${c.id === l.pick ? "selected" : ""}>${esc(c.name)} (${esc(saltText(c))})</option>`).join("");
+      `<option value="${esc(c.id)}" ${c.id === l.pick ? "selected" : ""}>${esc(c.name)} · ${esc(title(saltText(c)))}</option>`).join("");
     const typed = l.saltText ? `<option value="__typed" selected>${esc(l.saltText)}</option>` : "";
-    const notes = [...chk].map((f) => t("f" + f) || f).join(", ");
+    const notes = [...chk].map((f) => t("f" + f)).join(", ");
+    const num = (k, ic) => `<label class="f"><span class="lbl">${icon(ic)}${esc(t(k))}</span>
+      <input type="number" min="0" max="4" data-k="${k}" value="${r[k]}" class="${flag("timing")}"></label>`;
     return `<div class="line" data-i="${l.index}">
-      <div class="row" style="justify-content:space-between">
-        <div>${esc(t("written"))}: <span class="written">${esc(r.name_as_written)}</span></div>
-        <button class="link" data-act="remove">${esc(t("remove"))}</button>
+      <div class="line-head">
+        <div class="row" style="gap:8px"><span class="muted">${esc(t("written"))}</span><span class="written">${esc(r.name_as_written)}</span></div>
+        <button class="link" data-act="remove" style="color:var(--muted)">${icon("trash")}${esc(t("remove"))}</button>
       </div>
-      <label class="f" style="margin-top:10px">${esc(t("medicine"))}
-        <select class="pick ${flag("medicine")} ${flag("name")}" data-k="pick">${typed}${opts}
+      <label class="f"><span class="lbl">${icon("pill")}${esc(t("medicine"))}</span>
+        <select data-k="pick" class="${flag("medicine")} ${flag("name")}">${typed}${opts}
           <option value="__type">${esc(t("typeSalt"))}</option></select></label>
-      <div class="grid">
-        <label class="f">${esc(t("morning"))}<input type="number" min="0" max="4" data-k="morning" value="${r.morning}" class="${flag("timing")}"></label>
-        <label class="f">${esc(t("afternoon"))}<input type="number" min="0" max="4" data-k="afternoon" value="${r.afternoon}" class="${flag("timing")}"></label>
-        <label class="f">${esc(t("night"))}<input type="number" min="0" max="4" data-k="night" value="${r.night}" class="${flag("timing")}"></label>
-        <label class="f">${esc(t("days"))}<input type="number" min="1" data-k="duration_days" value="${r.duration_days ?? ""}" class="${flag("duration")}"></label>
-        <label class="f">${esc(t("dose"))}<input data-k="dose" value="${esc(r.dose ?? "")}" class="${flag("dose")}"></label>
-        <label class="f">${esc(t("food"))}<select data-k="food">
+      <div class="fields">
+        ${num("morning", "sun")}${num("afternoon", "sunset")}${num("night", "moon")}
+        <label class="f"><span class="lbl">${icon("cal")}${esc(t("days"))}</span><input type="number" min="1" data-k="duration_days" value="${r.duration_days ?? ""}" class="${flag("duration")}"></label>
+        <label class="f"><span class="lbl">${icon("pill")}${esc(t("dose"))}</span><input data-k="dose" value="${esc(r.dose ?? "")}" class="${flag("dose")}"></label>
+        <label class="f"><span class="lbl">${icon("food")}${esc(t("food"))}</span><select data-k="food">
           ${["", "before", "after", "with"].map((v) => `<option value="${v}" ${(r.food ?? "") === v ? "selected" : ""}>${esc(t(v || "foodNone"))}</option>`).join("")}
         </select></label>
       </div>
-      <label class="row" style="margin-top:8px;font-size:14px"><input type="checkbox" data-k="as_needed" ${r.as_needed ? "checked" : ""}> ${esc(t("sos"))}</label>
-      ${notes ? `<div class="flagtext">${esc(t("checkThis"))}${esc(notes)}</div>` : ""}
+      <label class="sos"><input type="checkbox" data-k="as_needed" ${r.as_needed ? "checked" : ""}>${esc(t("sos"))}</label>
+      ${notes ? `<div><span class="chip-check">${icon("alert")}${esc(t("checkThis"))}: ${esc(notes)}</span></div>` : ""}
     </div>`;
   }).join("");
 }
@@ -291,9 +553,8 @@ $("lines").addEventListener("change", (e) => {
   else l.record[k] = e.target.value || null;
 });
 $("lines").addEventListener("click", (e) => {
-  if (e.target.dataset.act !== "remove") return;
-  const l = lines.find((x) => x.index === Number(e.target.closest(".line").dataset.i));
-  l.removed = true; renderLines();
+  const btn = e.target.closest("[data-act=remove]"); if (!btn) return;
+  lines.find((x) => x.index === Number(btn.closest(".line").dataset.i)).removed = true; renderLines();
 });
 $("addLine").addEventListener("click", () => {
   const name = prompt(t("addPrompt")); if (!name || !name.trim()) return;
@@ -304,85 +565,123 @@ $("addLine").addEventListener("click", () => {
 $("confirmBtn").addEventListener("click", async () => {
   $("confirmError").textContent = "";
   const edits = lines.map((l) => {
-    const rec = { morning: l.record.morning, afternoon: l.record.afternoon, night: l.record.night,
-      as_needed: l.record.as_needed, food: l.record.food, duration_days: l.record.duration_days, dose: l.record.dose };
-    if (l.added) return l.removed ? null : { index: null, name: l.record.name_as_written, record: rec, salt_text: l.saltText };
-    return { index: l.index, remove: !!l.removed, record: rec,
-      product_id: l.saltText ? null : l.pick || null, salt_text: l.saltText || null };
+    const r = l.record;
+    const rec = { morning: r.morning, afternoon: r.afternoon, night: r.night, as_needed: r.as_needed, food: r.food, duration_days: r.duration_days, dose: r.dose };
+    if (l.added) return l.removed ? null : { index: null, name: r.name_as_written, record: rec, salt_text: l.saltText };
+    return { index: l.index, remove: !!l.removed, record: rec, product_id: l.saltText ? null : l.pick || null, salt_text: l.saltText || null };
   }).filter(Boolean);
-  busy($("confirmBtn"), true, "working");
+  showOverlay("working");
   try {
     const out = await api(`/api/runs/${run}/confirm`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines: edits }) });
-    renderResults(out);
+    showResults(out);
   } catch (e) { $("confirmError").textContent = e.message; }
-  finally { busy($("confirmBtn"), false); }
+  finally { hideOverlay(); }
 });
 
-// 3. Results
+// 3. Understand
 function cite(id) {
   let n = sourceOrder.indexOf(id);
   if (n < 0) { sourceOrder.push(id); n = sourceOrder.length - 1; }
-  return `<sup><a href="#src-${n + 1}">[${n + 1}]</a></sup>`;
+  return `<sup><a href="#src-${n + 1}" onclick="document.querySelector('details.sources').open=true">${n + 1}</a></sup>`;
 }
-function money(x) { return x == null ? "" : "₹" + Number(x).toFixed(2); }
+const money = (x) => (x == null ? "" : "₹" + Number(x).toFixed(Number(x) >= 100 ? 0 : 2));
+function showResults(r) {
+  result = r; run = r.id;
+  history.replaceState(null, "", `?run=${r.id}`);
+  renderResults(r);
+  ["step-upload", "step-confirm"].forEach((id) => $(id).classList.add("hidden"));
+  $("step-results").classList.remove("hidden");
+  setStep(3); window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function renderResults(r) {
   sourceOrder = [];
-  const S = r.sources;
-  $("warnings").innerHTML = r.warnings.length ? `<div class="card warn"><h2>${esc(t("warnTitle"))}</h2><ul>${
-    r.warnings.map((w) => `<li>${esc(w.text)}${w.source_ids.map(cite).join("")}</li>`).join("")}</ul></div>` : "";
+  const saving = r.alternatives.reduce((s, a) => s + (a[0]?.saving_for_course || 0), 0);
+  const serious = r.warnings.filter((w) => w.kind !== "incomplete"), notes = r.warnings.filter((w) => w.kind === "incomplete");
+  $("summary").innerHTML = [
+    ["pill", "t1", r.lines.length, t("statMeds")],
+    ["clock", "t2", r.schedule.length, t("statDoses")],
+    ["alert", serious.length ? "t3" : "t1", serious.length, t("statWarn")],
+    ["rupee", "t1", saving ? money(saving) : "–", t("statSave")],
+  ].map(([ic, c, v, l]) => `<div class="stat"><div class="ic ${c}">${icon(ic)}</div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+  const warnList = (ws) => `<ul>${ws.map((w) => `<li>${esc(w.text)}${w.source_ids.map(cite).join("")}</li>`).join("")}</ul>`;
+  $("warnings").innerHTML = (serious.length ? `<div class="alert"><h3>${icon("alert")}${esc(t("warnTitle"))}</h3>${warnList(serious)}</div>` : "")
+    + (notes.length ? `<div class="alert soft"><h3>${icon("info")}${esc(t("noteTitle"))}</h3>${warnList(notes)}</div>` : "");
+
   $("meds").innerHTML = r.lines.map((l, i) => {
-    const p = l.chosen, ex = r.explanations[i] || [], alts = r.alternatives[i] || [], ja = r.jan_aushadhi[i];
-    const head = `<h3>${esc(p ? p.name : l.record.name_as_written)} <small>· ${esc(t("usedAs"))} “${esc(l.record.name_as_written)}”</small></h3>
-      ${p ? `<div class="salts">${esc(t("contains"))}: ${esc(saltText(p))}</div>` : ""}`;
-    const claims = ex.length ? `<div class="claims">${ex.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join("")}</div>`
+    const p = l.chosen, rec = l.record, ex = r.explanations[i] || [], alts = r.alternatives[i] || [], ja = r.jan_aushadhi[i];
+    const timing = rec.as_needed ? `<span class="tag dose">${icon("clock")}SOS</span>`
+      : `<span class="tag dose">${icon("sun")}${rec.morning} · ${icon("sunset")}${rec.afternoon} · ${icon("moon")}${rec.night}</span>`;
+    const tags = (p ? p.salts.map((s) => `<span class="tag salt">${esc(title(s.name))}${s.strength ? " " + esc(s.strength) : ""}</span>`).join("") : "")
+      + timing
+      + (rec.food ? `<span class="tag">${icon("food")}${esc(t(rec.food))}</span>` : "")
+      + (rec.duration_days ? `<span class="tag">${icon("cal")}${rec.duration_days} ${esc(t("dayUnit"))}</span>` : "");
+    const claims = ex.length ? `<ul class="claims">${ex.map((c) => `<li>${esc(c.text)}${cite(c.source_id)}</li>`).join("")}</ul>`
       : `<p class="muted">${esc(t("noExplain"))}</p>`;
-    let money_ = "";
+    let side = "";
     if (p) {
-      const rows = alts.map((a) => `<tr><td>${esc(a.product.name)}<div class="muted">${esc(a.product.manufacturer ?? "")}</div></td>
-        <td>${money(a.product.price)} · ${esc(a.product.pack ?? "")}<div class="muted">${money(a.product.price / a.product.units)} ${esc(t("perUnit"))}</div></td>
-        <td class="save">${a.saving_for_course ? `${esc(t("saves"))} ${money(a.saving_for_course)} ${esc(t("forCourse"))}` : a.saving_per_unit ? `${money(a.saving_per_unit)} ${esc(t("perUnit"))}` : ""}</td></tr>`).join("");
-      money_ = `<h3 style="margin-top:14px">${esc(t("cheaper"))}</h3>
-        ${p.price && p.units ? `<div class="muted">${esc(p.name)}: ${money(p.price)} · ${money(p.price / p.units)} ${esc(t("perUnit"))}</div>` : ""}
-        ${rows ? `<table><tbody>${rows}</tbody></table>` : `<p class="muted">${esc(t("noCheaper"))}</p>`}
-        ${ja ? `<div class="badge">${esc(t("ja"))} ${esc(ja.name)} (code ${esc(ja.drug_code)})</div>` : ""}`;
+      const rows = alts.map((a) => `<div class="alt"><div><b>${esc(a.product.name)}</b><div class="muted">${esc(a.product.manufacturer ?? "")}</div></div>
+        <div style="text-align:right"><div>${money(a.product.price / a.product.units)} <span class="muted">${esc(t("perUnit"))}</span></div>
+        <div class="save">${a.saving_for_course ? `${esc(t("saves"))} ${money(a.saving_for_course)}` : `−${money(a.saving_per_unit)} ${esc(t("perUnit"))}`}</div></div></div>`).join("");
+      side = `<div><p class="k">${esc(t("cheaper"))}</p>
+        ${p.price && p.units ? `<div class="muted" style="margin-bottom:6px">${esc(p.name)}: ${money(p.price / p.units)} ${esc(t("perUnit"))}</div>` : ""}
+        ${rows || `<p class="muted">${esc(t("noCheaper"))}</p>`}
+        ${ja ? `<div class="ja">${icon("store")}<div><b>${esc(t("ja"))}</b><br>${esc(ja.name)} · code ${esc(ja.drug_code)}</div></div>` : ""}</div>`;
     }
-    return `<div class="card med">${head}${claims}${money_}</div>`;
-  }).join("") + `<p class="muted">${esc(t("priceNote"))}</p>`;
-  const rows = r.schedule.map((s) => `<tr><td>${esc(t("slots")[s.slot])} · ${esc(s.at.slice(0, 5))}</td>
-    <td>${esc(s.medicine)}${s.amount ? ", " + esc(s.amount) : ""}${s.food ? " · " + esc(t(s.food)) : ""}</td>
-    <td>${s.days ? esc(s.days) + " " + esc(t("dayUnit")) : esc(t("ongoing"))}</td></tr>`).join("");
-  $("schedule").innerHTML = (rows ? `<table><thead><tr><th>${esc(t("time"))}</th><th>${esc(t("take"))}</th><th>${esc(t("forDays"))}</th></tr></thead><tbody>${rows}</tbody></table>` : "")
-    + (r.as_needed.length ? `<p><b>${esc(t("sosList"))}</b> ${r.as_needed.map(esc).join(", ")}</p>` : "");
+    return `<div class="card med">
+      <div class="med-head"><div class="pill">${icon("pill")}</div>
+        <div><h3>${esc(p ? p.name : rec.name_as_written)}</h3>
+          <div class="as">${esc(t("usedAs"))} “${esc(rec.name_as_written)}”</div><div class="tags">${tags}</div></div></div>
+      <div class="med-body"><div><p class="k">${esc(t("about"))}</p>${claims}</div>${side}</div>
+    </div>`;
+  }).join("") + `<p class="muted" style="margin:-6px 4px 18px">${esc(t("priceNote"))}</p>`;
+
+  const slot = (name) => {
+    const items = r.schedule.filter((s) => s.slot === name);
+    const at = items[0]?.at.slice(0, 5);
+    return `<div class="slot ${name}"><div class="slot-h"><b>${icon(SLOT_ICON[name])}${esc(t("slots")[name])}</b>${at ? `<span class="time">${esc(at)}</span>` : ""}</div>
+      ${items.length ? items.map((s) => `<div class="dose"><b>${esc(s.medicine)}${s.amount ? " · " + esc(s.amount) : ""}</b>
+        <span>${s.food ? esc(t(s.food)) + " · " : ""}${s.days ? esc(s.days) + " " + esc(t("dayUnit")) : esc(t("ongoing"))}</span></div>`).join("")
+        : `<div class="empty">${esc(t("noDose"))}</div>`}</div>`;
+  };
+  $("schedule").innerHTML = `<div class="slots">${["morning", "afternoon", "night"].map(slot).join("")}</div>`
+    + (r.as_needed.length ? `<p style="margin:14px 0 0"><span class="tag dose">${icon("clock")}${esc(t("sosList"))}</span> ${r.as_needed.map(esc).join(", ")}</p>` : "");
   $("icsLink").href = `/api/runs/${r.id}/calendar.ics`;
-  renderSources(S);
-  $("step-upload").classList.add("hidden");
-  $("step-confirm").classList.add("hidden");
-  $("step-results").classList.remove("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  window._sources = S;
+  renderSources();
 }
-function renderSources(S) {
+function renderSources() {
+  const S = result.sources;
   $("sources").innerHTML = sourceOrder.map((id, n) => {
     const s = S[id]; if (!s) return "";
     return `<li id="src-${n + 1}"><b>${esc(s.title)}</b>${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">open</a>` : ""}<br>${esc(s.text.slice(0, 280))}${s.text.length > 280 ? "…" : ""}</li>`;
   }).join("");
 }
-$("askBtn").addEventListener("click", async () => {
-  const q = $("question").value.trim(); if (!q) return;
-  busy($("askBtn"), true, "working");
+async function ask(q) {
+  q = q.trim(); if (!q) return;
+  $("question").value = "";
+  $("thread").insertAdjacentHTML("beforeend", `<div class="bubble q">${esc(q)}</div><div class="bubble a" id="pending"><span class="muted">…</span></div>`);
+  $("askBtn").disabled = true;
   try {
     const out = await api(`/api/runs/${run}/ask`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
-    Object.assign(window._sources, out.sources);
-    $("answer").innerHTML = `<p class="muted">${esc(q)}</p>` + (out.refusal ? `<p><b>${esc(out.refusal)}</b></p>`
-      : out.claims.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join(""));
-    renderSources(window._sources);
-  } catch (e) { $("answer").textContent = e.message; }
-  finally { busy($("askBtn"), false); }
-});
-$("again").addEventListener("click", () => location.reload());
+    Object.assign(result.sources, out.sources);
+    const el = $("pending"); el.removeAttribute("id");
+    el.innerHTML = out.refusal ? esc(out.refusal) : out.claims.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join("");
+    if (out.refusal) el.classList.add("refuse");
+    renderSources();
+  } catch (e) { const el = $("pending"); el.removeAttribute("id"); el.textContent = e.message; el.classList.add("refuse"); }
+  finally { $("askBtn").disabled = false; }
+}
+$("askBtn").addEventListener("click", () => ask($("question").value));
+$("question").addEventListener("keydown", (e) => e.key === "Enter" && ask($("question").value));
+$("suggest").addEventListener("click", (e) => e.target.tagName === "BUTTON" && ask(e.target.textContent));
+$("again").addEventListener("click", () => { location.href = "/"; });
+
 applyLang();
+setStep(1);
+const saved = new URLSearchParams(location.search).get("run");
+if (saved) api(`/api/runs/${saved}`).then(showResults).catch(() => history.replaceState(null, "", "/"));
 </script>
 </body>
 </html>
