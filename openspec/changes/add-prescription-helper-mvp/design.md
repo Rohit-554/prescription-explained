@@ -29,7 +29,18 @@ read_image → validate → match_medicines ──(low confidence)──▶ ask_
 
 State is a Pydantic model. A SQLite checkpointer lets a run pause at `ask_user` and resume after the user confirms or corrects a field. Alternative considered: a single large prompt that does everything. Rejected because it cannot be tested step by step, and it hides where errors come from.
 
-**Vision LLM with structured output for reading.** Gemini (free tier, vision) reads the image straight into a `Prescription` schema via LangChain's `with_structured_output`. A Groq vision model is the backup, using the same failover idea as voice-agent. Each field carries a confidence; anything below a threshold goes to the user instead of being guessed. Alternative considered: OCR then text parsing. Rejected because OCR fails badly on Indian handwriting, while vision models read context (for example, "1-0-1" means morning and night).
+**Vision LLM with structured output for reading.** A Gemini model (free tier, vision) reads the image straight into a `Prescription` schema via LangChain's `with_structured_output`; a second Gemini model with its own free-tier quota is the backup. Alternative considered: OCR then text parsing. Rejected because OCR fails badly on Indian handwriting, while vision models read context (for example, "1-0-1" means morning and night).
+
+Measured on 8 synthetic prescriptions (22 lines, half in handwriting fonts, rotated and blurred), scoring salts after matching, timing, food and duration:
+
+| Model | Every field right | Median time |
+|---|---|---|
+| Gemini 3.5 Flash Lite | 22/22 | 2.1 s |
+| Gemini 3.5 Flash, low thinking | 22/22 | 10.0 s |
+| Gemini 3.8 Flash, low thinking | 22/22 | 27.6 s |
+| Qwen 3.8 27B on Groq | timing 15/22 | 30 s, one failed call |
+
+Flash Lite reads first and Gemini 3.5 Flash is the backup. Groq is not used for reading: Qwen dropped afternoon doses while reporting 0.9 confidence on every field. That also shows a model's self-reported confidence cannot be trusted, so **every reading is shown to the user to check against the paper** before anything else happens, with low-confidence fields highlighted. The synthetic set is too easy to separate the Gemini models; real handwritten photos are needed for that.
 
 **Hybrid retrieval for matching.** Brand names on prescriptions are misspelled, abbreviated ("Pcm", "Agmentin") or misread ("Dolo 65O"). Candidates come from three routes:
 1. a fuzzy match (rapidfuzz) on the brand word against every distinct brand word,

@@ -11,8 +11,8 @@ The system SHALL turn an uploaded prescription image into a list of medicine rec
 - **WHEN** the uploaded image contains no prescription
 - **THEN** the system says it could not find a prescription and asks for a clearer photo
 
-### Requirement: Confirm uncertain fields with the user
-The system SHALL pause and ask the user to confirm or correct any field whose confidence is below the threshold, and SHALL NOT guess it.
+### Requirement: Confirm the reading with the user
+The system SHALL show every reading to the user to check against the paper before explaining anything, SHALL highlight fields whose confidence is below the threshold, and SHALL NOT guess a field it could not read.
 
 #### Scenario: Illegible medicine name
 - **WHEN** a handwritten medicine name is read with low confidence

@@ -8,7 +8,7 @@
 - [x] 2.1 Script to download the Indian Medicine Dataset and load brands, salts, strengths and prices into SQLite
 - [x] 2.2 Script to parse the Jan Aushadhi product list PDF into the same database, with salts normalized to match
 - [x] 2.3 Build the trigram, brand-word and salt indexes (vectors moved to 7.3)
-- [ ] 2.4 openFDA label lookup by salt, cached in SQLite
+- [x] 2.4 openFDA label lookup by salt, cached in SQLite
 
 ## 3. Matching
 
@@ -17,8 +17,8 @@
 
 ## 4. Reading prescriptions
 
-- [ ] 4.1 Vision LLM to `Prescription` structured output, Gemini first with Groq backup
-- [ ] 4.2 Confidence threshold and the confirmation step
+- [x] 4.1 Vision LLM to `Prescription` structured output, Gemini Flash Lite first with Gemini Flash backup
+- [ ] 4.2 Confirmation step: the user always checks the reading; low-confidence fields and uncertain matches are highlighted
 
 ## 5. Graph
 
@@ -33,7 +33,7 @@
 
 ## 7. Outputs
 
-- [ ] 7.1 Schedule computed in Python and exported as `.ics`
+- [x] 7.1 Schedule computed in Python and exported as `.ics`
 - [ ] 7.2 Generic alternatives with prices and savings
 - [ ] 7.3 Explanations and follow-up answers in Hindi or English, with fastembed vectors over label text for retrieval
 
@@ -44,6 +44,6 @@
 
 ## 9. Evaluation and docs
 
-- [ ] 9.1 Evaluation set: about 25 prescriptions with ground truth, and unsafe questions
+- [ ] 9.1 Evaluation set: about 25 prescriptions with ground truth (8 synthetic done; real handwritten photos needed), and unsafe questions
 - [ ] 9.2 Evaluation script and results table; offline checks in CI
 - [ ] 9.3 README with screenshots, measured accuracy, a Langfuse trace and the safety design
