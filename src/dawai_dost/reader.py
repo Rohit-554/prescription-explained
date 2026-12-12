@@ -56,16 +56,20 @@ def prepare_image(data: bytes) -> tuple[str, str]:
     return base64.b64encode(buf.getvalue()).decode(), digest
 
 
-def gemini(spec: str, api_key: str) -> Runnable:
-    """A Gemini model with structured output; `name@low` sets the thinking level."""
+def gemini_chat(spec: str, api_key: str):
+    """A Gemini chat model; `name@low` sets the thinking level."""
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     name, _, thinking = spec.partition("@")
     kwargs = {"thinking_level": thinking} if thinking else {}
-    llm = ChatGoogleGenerativeAI(
+    return ChatGoogleGenerativeAI(
         model=name, google_api_key=api_key, temperature=0, max_retries=1, **kwargs
     )
-    return llm.with_structured_output(Prescription)
+
+
+def gemini(spec: str, api_key: str) -> Runnable:
+    """A Gemini model that reads into the Prescription schema."""
+    return gemini_chat(spec, api_key).with_structured_output(Prescription)
 
 
 def build_reader(settings: Settings) -> Runnable:

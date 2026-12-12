@@ -28,6 +28,7 @@ def product_from_row(row: sqlite3.Row) -> Product:
         price=row["price"],
         pack=row["pack"],
         units=row["units"],
+        form=row["form"],
         salts=[Salt(**s) for s in json.loads(row["salts_json"])],
         composition_complete=bool(row["composition_complete"]),
         discontinued=bool(row["discontinued"]),

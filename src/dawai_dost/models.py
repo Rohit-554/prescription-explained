@@ -57,6 +57,7 @@ class Product(BaseModel):
     price: float | None = None
     pack: str | None = None
     units: int | None = None
+    form: str | None = None
     salts: list[Salt]
     composition_complete: bool = True
     discontinued: bool = False
@@ -80,7 +81,7 @@ class Source(BaseModel):
     """A document retrieved during a run. Claims may only cite these."""
 
     id: str
-    kind: Literal["medicine-entry", "fda-label", "jan-aushadhi"]
+    kind: Literal["medicine-entry", "fda-label", "jan-aushadhi", "product", "prescription"]
     title: str
     text: str
     url: str | None = None
@@ -106,4 +107,37 @@ class Alternative(BaseModel):
     product: Product
     saving_per_unit: float | None = None
     saving_for_course: float | None = None
-    jan_aushadhi: bool = False
+
+
+class JanAushadhiItem(BaseModel):
+    drug_code: str
+    name: str
+    unit_size: str | None = None
+
+
+class Line(BaseModel):
+    """One prescription line as it moves through the pipeline."""
+
+    record: MedicineRecord
+    candidates: list[Product] = Field(default_factory=list)
+    chosen: Product | None = None
+    match_confidence: float = 0.0
+    check: list[str] = Field(default_factory=list, description="Fields to show for checking")
+
+    @property
+    def label(self) -> str:
+        return self.chosen.name if self.chosen else self.record.name_as_written
+
+
+class Warning(BaseModel):
+    kind: Literal["duplicate", "interaction", "incomplete"]
+    text: str
+    source_ids: list[str]
+
+
+class Explanation(BaseModel):
+    """Short statements about one medicine, each citing a source it came from."""
+
+    claims: list[Claim] = Field(
+        description="3 to 6 short sentences, each with the id of the source it comes from"
+    )
