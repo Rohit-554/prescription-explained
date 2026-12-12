@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -93,6 +94,7 @@ class LabelClient:
             "CREATE TABLE IF NOT EXISTS fda_labels (salt TEXT PRIMARY KEY, body TEXT, fetched REAL)"
         )
         self._fetch = fetch or _http_get
+        self._lock = threading.Lock()  # lookups run in parallel threads; SQLite needs one writer
 
     def sources(self, salt: str) -> list[Source]:
         label = self._label(salt)
@@ -116,12 +118,13 @@ class LabelClient:
         return out
 
     def _label(self, salt: str) -> dict | None:
-        row = self.cache.execute("SELECT body, fetched FROM fda_labels WHERE salt = ?", (salt,))
-        hit = row.fetchone()
+        with self._lock:
+            row = self.cache.execute("SELECT body, fetched FROM fda_labels WHERE salt = ?", (salt,))
+            hit = row.fetchone()
         if hit and time.time() - hit[1] < CACHE_DAYS * 86400:
             return json.loads(hit[0]) if hit[0] else None
         label = self._lookup(US_NAMES.get(salt, salt))
-        with self.cache:
+        with self._lock, self.cache:
             self.cache.execute(
                 "INSERT OR REPLACE INTO fda_labels VALUES (?,?,?)",
                 (salt, json.dumps(label) if label else None, time.time()),

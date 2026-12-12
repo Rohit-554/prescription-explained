@@ -39,9 +39,18 @@ def test_prescription_source_describes_the_doctors_instructions():
     src = rx_source(0, LINE)
     assert src.id == "rx:0"
     assert src.text == (
-        "The doctor wrote: Tab Dolo 650, taken 1-0-1 (morning-afternoon-night), after food, "
-        "for 5 days."
+        "The doctor wrote: Tab Dolo 650, to be taken once in the morning and once at night "
+        "(nothing in the afternoon), amount per dose not written, after food, for 5 days."
     )
+
+
+def test_timing_for_sos_and_three_times_a_day():
+    from dawai_dost.explain import timing_phrase
+
+    sos = MedicineRecord(name_as_written="x", as_needed=True, confidence=SURE)
+    tds = MedicineRecord(name_as_written="x", morning=1, afternoon=1, night=1, confidence=SURE)
+    assert timing_phrase(sos) == "only when needed (SOS), not at fixed times"
+    assert timing_phrase(tds) == "once in the morning and once in the afternoon and once at night"
 
 
 def test_explanation_keeps_only_supported_cited_claims():

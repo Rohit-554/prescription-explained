@@ -100,3 +100,13 @@ def test_dataset_entry_does_not_name_another_brand():
     src = dataset_source(conn, [Salt(name="paracetamol", strength="650mg")])
     assert "Dolo" not in src.text
     assert src.text.startswith("This medicine is a medicine used to relieve pain")
+
+
+def test_parallel_lookups_share_the_cache_safely(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    client = LabelClient(tmp_path / "cache.db", fetch=lambda q: [RX])
+    salts = [f"salt{i}" for i in range(20)]
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(client.sources, salts))
+    assert all(len(r) == 2 for r in results)

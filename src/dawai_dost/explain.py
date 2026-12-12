@@ -55,21 +55,36 @@ def format_sources(sources: list[Source]) -> str:
     return "\n\n".join(f"[{s.id}] {s.title}\n{s.text[:2500]}" for s in sources)
 
 
+def timing_phrase(r) -> str:
+    """'1-0-1' spelled out, so no model has to decode the pattern."""
+    if r.as_needed:
+        return "only when needed (SOS), not at fixed times"
+    words = {1: "once", 2: "twice", 3: "three times"}
+    parts = [
+        f"{words.get(n, f'{n} times')} {when}"
+        for n, when in ((r.morning, "in the morning"), (r.afternoon, "in the afternoon"),
+                        (r.night, "at night"))
+        if n
+    ]  # fmt: skip
+    if not parts:
+        return "at times not written on the prescription"
+    nothing = [
+        w
+        for n, w in ((r.morning, "morning"), (r.afternoon, "afternoon"), (r.night, "night"))
+        if not n
+    ]
+    text = " and ".join(parts)
+    return text + (f" (nothing in the {' or '.join(nothing)})" if nothing else "")
+
+
 def rx_source(index: int, line: Line) -> Source:
     """What the doctor wrote for this line, citable for 'how to take it'."""
     r = line.record
-    timing = (
-        "when needed (SOS)"
-        if r.as_needed
-        else f"{r.morning}-{r.afternoon}-{r.night} (morning-afternoon-night)"
-    )
-    parts = [f"The doctor wrote: {r.name_as_written}", f"taken {timing}"]
-    if r.dose:
-        parts.append(f"{r.dose} each time")
+    parts = [f"The doctor wrote: {r.name_as_written}", f"to be taken {timing_phrase(r)}"]
+    parts.append(f"{r.dose} each time" if r.dose else "amount per dose not written")
     if r.food:
-        parts.append(f"{r.food} food")
-    if r.duration_days:
-        parts.append(f"for {r.duration_days} days")
+        parts.append({"with": "with food"}.get(r.food, f"{r.food} food"))
+    parts.append(f"for {r.duration_days} days" if r.duration_days else "duration not written")
     if r.notes:
         parts.append(r.notes)
     return Source(

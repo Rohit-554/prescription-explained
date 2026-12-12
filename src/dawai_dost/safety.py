@@ -205,8 +205,11 @@ class Verdicts(BaseModel):
 JUDGE_INSTRUCTIONS = """You check whether medical statements are supported by their sources.
 For each numbered statement, answer true only if the source text states it or directly implies
 it. Answer false if the statement adds facts, numbers, advice or certainty that the source does
-not contain, even if they are generally true. The statement may be in Hindi and the source in
-English; judge the meaning. Return exactly one answer per statement, in order."""
+not contain, even if they are generally true. Be strict about times of day, amounts, numbers
+and durations: "morning and night" is not "morning, afternoon and night", and a statement that
+gives an amount per dose is unsupported if the source does not give one. The statement may be
+in Hindi and the source in English; judge the meaning. Return exactly one answer per
+statement, in order."""
 
 
 def judge_prompt(claims: list[Claim], sources: dict[str, Source]) -> str:
