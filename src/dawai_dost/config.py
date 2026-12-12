@@ -16,6 +16,8 @@ class ConfigError(ValueError):
 class Settings:
     google_api_key: str | None
     groq_api_key: str | None
+    reader_model: str
+    backup_reader_model: str
     langfuse_public_key: str | None
     langfuse_secret_key: str | None
     langfuse_host: str
@@ -57,6 +59,8 @@ def load_settings(env: dict | None = None) -> Settings:
     return Settings(
         google_api_key=_get(env, "GOOGLE_API_KEY"),
         groq_api_key=_get(env, "GROQ_API_KEY"),
+        reader_model=_get(env, "READER_MODEL") or "gemini-3.5-flash",
+        backup_reader_model=_get(env, "BACKUP_READER_MODEL") or "qwen/qwen3.8-27b",
         langfuse_public_key=_get(env, "LANGFUSE_PUBLIC_KEY"),
         langfuse_secret_key=_get(env, "LANGFUSE_SECRET_KEY"),
         langfuse_host=_get(env, "LANGFUSE_HOST") or "https://cloud.langfuse.com",
