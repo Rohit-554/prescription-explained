@@ -81,6 +81,14 @@ def test_pack_units(label, units):
             "tablet",
         ),
         ("Diclofenac Sodium Injection IP 25mg per ml", "diclofenac:25mg/ml", "injection"),
+        ("Terazosin (2Mg) Tab", "terazosin:2mg", "tablet"),
+        (
+            "Amoxycillin 500mg and Potassium Clavulanate 125mg Tablets IP",
+            "amoxicillin:500mg+clavulanic acid:125mg",
+            "tablet",
+        ),
+        ("Rabeprazole Sodium (20Mg) Tab", "rabeprazole:20mg", "tablet"),
+        ("Diclofenac Gel IP 1.16%w/w (Diclofenac Diethylamine)", "diclofenac:1.16%w/w", "gel"),
         (
             "Ceftriaxone 500mg and Sulbactam 250mg Injection",
             "ceftriaxone:500mg+sulbactam:250mg",

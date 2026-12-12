@@ -15,6 +15,17 @@ SYNONYMS = {
     "frusemide": "furosemide",
     "lignocaine": "lidocaine",
     "cyclosporin": "ciclosporin",
+    "nicoumalone": "acenocoumarol",
+    "valproate": "sodium valproate",
+}
+
+# Same active part, named by acid or by salt. Applied after counter-ions are dropped.
+MOIETY_SYNONYMS = {
+    "clavulanate": "clavulanic acid",
+    "valproate": "valproic acid",
+    "sodium valproate": "valproic acid",
+    "mefenamate": "mefenamic acid",
+    "esomeprazole magnesium": "esomeprazole",
 }
 
 # Counter-ions dropped for the looser "moiety" key, so "Diclofenac Sodium" meets "Diclofenac".
@@ -37,7 +48,8 @@ def normalize_salt(name: str) -> str:
 
 
 def moiety(name: str) -> str:
-    return _SPACES.sub(" ", _COUNTER_IONS.sub(" ", normalize_salt(name))).strip()
+    m = _SPACES.sub(" ", _COUNTER_IONS.sub(" ", normalize_salt(name))).strip()
+    return MOIETY_SYNONYMS.get(m, m)
 
 
 def normalize_strength(raw: str | None) -> str | None:
@@ -45,7 +57,7 @@ def normalize_strength(raw: str | None) -> str | None:
         return None
     s = raw.lower().replace("µg", "mcg").replace(" ", "")
     s = re.sub(r"(\d)gm\b", r"\1g", s)
-    s = s.replace("perml", "/ml")
+    s = s.replace("per", "/")
     if s in {"na", "n/a", "-", ""}:
         return None
     return s
@@ -100,12 +112,24 @@ FORMS = [
     "tablets", "tablet", "capsules", "capsule", "injection", "syrup", "suspension", "drops",
     "cream", "ointment", "gel", "lotion", "powder", "solution", "inhaler", "respules",
     "sachet", "infusion", "spray", "soap", "shampoo", "suppositories",
+    "tab", "cap", "inj", "syp", "susp", "strips", "strip", "nail lacquer", "facewash",
+    "face wash", "mouthwash", "dusting powder", "jar", "pouch", "rotacaps", "inhalation",
+    "monocarton", "mdi", "inhaler", "transcaps",
 ]  # fmt: skip
+_SHORT_FORMS = {
+    "tab": "tablet",
+    "cap": "capsule",
+    "inj": "injection",
+    "syp": "syrup",
+    "susp": "suspension",
+}
 _QUALIFIERS = re.compile(
     r"\b(ip|bp|usp|gastro[- ]resistant|prolonged[- ]release|sustained[- ]release|"
     r"extended[- ]release|modified[- ]release|controlled[- ]release|delayed[- ]release|"
     r"dispersible|film[- ]coated|enteric[- ]coated|paediatric|pediatric|oral|chewable|"
-    r"orally disintegrating|uncoated|for|vial|ampoule|with|wfi|&|sr|er|xr|dt|md)\b",
+    r"orally disintegrating|oral disintegrating|disintegrating|uncoated|for|vial|ampoule|with|wfi|"
+    r"sr|er|xr|dt|md|controlled|prolonged|extended|sustained|modified|release|intravenous|"
+    r"intramuscular|use|combipack of|foaming|kit|of|painless)\b",
     re.I,
 )
 _STRENGTH = re.compile(
@@ -119,6 +143,8 @@ def detect_form(text: str) -> str | None:
     t = text.lower()
     for f in FORMS:
         if re.search(rf"\b{f}\b", t):
+            if f in _SHORT_FORMS:
+                return _SHORT_FORMS[f]
             return f.rstrip("s") if f.endswith(("tablets", "capsules")) else f
     return None
 
@@ -126,19 +152,22 @@ def detect_form(text: str) -> str | None:
 def parse_generic_name(text: str) -> tuple[list[Salt], str | None]:
     """Parses Jan Aushadhi names like 'Aceclofenac 100mg and Paracetamol 325mg Tablets'."""
     form = detect_form(text)
-    t = re.sub(r"\([^)]*\)", " ", text)
+    # "(2Mg)" carries the strength, so unwrap it; other brackets are side notes.
+    t = re.sub(r"\(([^)]*\d[^)]*)\)", r" \1 ", text)
+    t = re.sub(r"\([^)]*\)", " ", t)
     for f in FORMS:
         t = re.sub(rf"\b{f}\b", " ", t, flags=re.I)
     t = _QUALIFIERS.sub(" ", t)
     salts = []
-    for piece in re.split(r"\s+and\s+|,|\+", t, flags=re.I):
+    t = re.sub(r"per\s+actuation|per\s+puff", " ", t, flags=re.I)
+    for piece in re.split(r"\s+and\s+|,|\+|&", t, flags=re.I):
         piece = piece.strip()
         if not piece:
             continue
         m = _STRENGTH.search(piece)
         strength = normalize_strength("".join(m.groups())) if m else None
         name = _STRENGTH.sub(" ", piece)
-        name = normalize_salt(name)
+        name = normalize_salt(re.sub(r"[()&\-]", " ", name))
         if name and not name.isdigit():
             salts.append(Salt(name=name, strength=strength))
     return salts, form
