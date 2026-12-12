@@ -31,11 +31,14 @@ State is a Pydantic model. A SQLite checkpointer lets a run pause at `ask_user` 
 
 **Vision LLM with structured output for reading.** Gemini (free tier, vision) reads the image straight into a `Prescription` schema via LangChain's `with_structured_output`. A Groq vision model is the backup, using the same failover idea as voice-agent. Each field carries a confidence; anything below a threshold goes to the user instead of being guessed. Alternative considered: OCR then text parsing. Rejected because OCR fails badly on Indian handwriting, while vision models read context (for example, "1-0-1" means morning and night).
 
-**Hybrid retrieval for matching.** Brand names on prescriptions are misspelled, abbreviated ("Pcm", "Augmentin 625") or partly illegible. Three signals are combined with reciprocal rank fusion:
-1. fuzzy string match on brand names (rapidfuzz),
-2. keyword search with SQLite FTS5,
-3. vector search with fastembed (`bge-small`, local) stored in sqlite-vec.
-Strength and dosage form are then used to filter. Everything lives in one SQLite file, so there is no server to run. Alternatives considered: Chroma, and Neon pgvector. Rejected for the MVP because a single file is simpler, and the data is small enough.
+**Hybrid retrieval for matching.** Brand names on prescriptions are misspelled, abbreviated ("Pcm", "Agmentin") or misread ("Dolo 65O"). Candidates come from three routes:
+1. a fuzzy match (rapidfuzz) on the brand word against every distinct brand word,
+2. trigram substring search (SQLite FTS5) on full names,
+3. the salt name, for prescriptions written generically ("Paracetamol 650").
+Every candidate then gets one score: name similarity, whether the written strength appears, whether the written form fits (a written "Syp." outweighs an exact name match, because syrup doses are per 5 ml), and a penalty for words that differ, because suffixes such as M, D, TX or AV change the ingredients. Confidence drops when a close rival has different ingredients or strength, which sends the line to the user.
+Vector embeddings were dropped for matching: misspelt brand names are near-identical strings, not similar meanings, and fuzzy matching handles them better. Vectors are used for retrieving label text when answering questions.
+
+Measured on `evals/matching_cases.jsonl` (50 lines): 43 accepted without asking, **0 wrong**; 7 asked (4 with no form written where tablet and syrup strengths differ, 3 not in the dataset); the correct salts were in the top five for 47 of 47 answerable lines. The dataset lacks some popular brands (for example Shelcal), so the confirmation step lets the user type the salt from the strip.
 
 **Data sources.**
 - Brand to salt and price: Indian Medicine Dataset (MIT licence, 253,973 brands). Its `updated` file also carries a description, side effects and interactions for about 7,500 popular brands. These facts belong to the salt combination, not the brand, so they are stored per set of salts and reused for every brand with the same salts; that covers about 199,000 brands.

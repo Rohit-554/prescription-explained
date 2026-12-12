@@ -7,13 +7,13 @@
 
 - [x] 2.1 Script to download the Indian Medicine Dataset and load brands, salts, strengths and prices into SQLite
 - [x] 2.2 Script to parse the Jan Aushadhi product list PDF into the same database, with salts normalized to match
-- [ ] 2.3 Build the FTS5 index and fastembed vectors in sqlite-vec
+- [x] 2.3 Build the trigram, brand-word and salt indexes (vectors moved to 7.3)
 - [ ] 2.4 openFDA label lookup by salt, cached in SQLite
 
 ## 3. Matching
 
-- [ ] 3.1 Fuzzy, keyword and vector retrieval combined with reciprocal rank fusion, filtered by strength and form
-- [ ] 3.2 Matching tests with misspellings, abbreviations and combination medicines
+- [x] 3.1 Fuzzy, trigram and salt-name candidates with one score for name, strength, form and suffixes
+- [x] 3.2 Matching tests with misspellings, abbreviations and combination medicines, plus a 50-line evaluation set
 
 ## 4. Reading prescriptions
 
@@ -35,7 +35,7 @@
 
 - [ ] 7.1 Schedule computed in Python and exported as `.ics`
 - [ ] 7.2 Generic alternatives with prices and savings
-- [ ] 7.3 Explanations and follow-up answers in Hindi or English
+- [ ] 7.3 Explanations and follow-up answers in Hindi or English, with fastembed vectors over label text for retrieval
 
 ## 8. App
 
