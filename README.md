@@ -14,6 +14,20 @@ Every medical statement cites the source it came from. Statements a second model
 
 **Not medical advice.** The app explains what your doctor wrote. It does not replace your doctor or pharmacist, and it refuses questions about changing doses, stopping medicines or diagnosis.
 
+## Screenshots
+
+**Upload.** One photo of the prescription is all it takes.
+
+![Home page with the upload card](docs/screenshots/home.png)
+
+**Results.** Each medicine gets its dose pattern, cited facts and cheaper brands with the same ingredients. A summary and daily schedule sit alongside.
+
+![Results with medicine cards, summary and daily schedule](docs/screenshots/results.png)
+
+**Hindi.** The whole app also works in Hindi.
+
+![Home page in Hindi](docs/screenshots/hindi.png)
+
 ## How it works
 
 ```
