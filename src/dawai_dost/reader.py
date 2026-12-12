@@ -56,32 +56,26 @@ def prepare_image(data: bytes) -> tuple[str, str]:
     return base64.b64encode(buf.getvalue()).decode(), digest
 
 
+def gemini(spec: str, api_key: str) -> Runnable:
+    """A Gemini model with structured output; `name@low` sets the thinking level."""
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    name, _, thinking = spec.partition("@")
+    kwargs = {"thinking_level": thinking} if thinking else {}
+    llm = ChatGoogleGenerativeAI(
+        model=name, google_api_key=api_key, temperature=0, max_retries=1, **kwargs
+    )
+    return llm.with_structured_output(Prescription)
+
+
 def build_reader(settings: Settings) -> Runnable:
-    """Gemini with structured output, falling back to the Groq vision model."""
-    models = []
-    if settings.google_api_key:
-        from langchain_google_genai import ChatGoogleGenerativeAI
-
-        gemini = ChatGoogleGenerativeAI(
-            model=settings.reader_model,
-            google_api_key=settings.google_api_key,
-            temperature=0,
-            max_retries=1,
-        )
-        models.append(gemini.with_structured_output(Prescription))
-    if settings.groq_api_key:
-        from langchain_groq import ChatGroq
-
-        groq = ChatGroq(
-            model=settings.backup_reader_model,
-            api_key=settings.groq_api_key,
-            temperature=0,
-            max_retries=1,
-        )
-        models.append(groq.with_structured_output(Prescription))
-    if not models:
-        raise RuntimeError("Set GOOGLE_API_KEY or GROQ_API_KEY to read prescriptions.")
-    return models[0].with_fallbacks(models[1:]) if len(models) > 1 else models[0]
+    """The reading model, falling back to a second Gemini model with its own quota."""
+    if not settings.google_api_key:
+        raise RuntimeError("Set GOOGLE_API_KEY to read prescriptions.")
+    primary = gemini(settings.reader_model, settings.google_api_key)
+    if settings.backup_reader_model == settings.reader_model:
+        return primary
+    return primary.with_fallbacks([gemini(settings.backup_reader_model, settings.google_api_key)])
 
 
 def messages_for(image_b64: str) -> list:

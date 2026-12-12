@@ -16,25 +16,18 @@ from dawai_dost.data.composition import moiety_key
 from dawai_dost.data.store import connect
 from dawai_dost.matching import Matcher
 from dawai_dost.models import Prescription
-from dawai_dost.reader import messages_for, prepare_image
+from dawai_dost.reader import gemini, messages_for, prepare_image
 
 DIR = Path(__file__).with_name("prescriptions")
 FIELDS = ("salts", "timing", "food", "days")
 
 
 def model_for(spec: str, settings) -> Runnable:
-    name, _, thinking = spec.partition("@")
-    if name.startswith("gemini"):
-        from langchain_google_genai import ChatGoogleGenerativeAI
+    if spec.startswith("gemini"):
+        return gemini(spec, settings.google_api_key)
+    from langchain_groq import ChatGroq
 
-        kwargs = {"thinking_level": thinking} if thinking else {}
-        llm = ChatGoogleGenerativeAI(
-            model=name, google_api_key=settings.google_api_key, temperature=0, **kwargs
-        )
-    else:
-        from langchain_groq import ChatGroq
-
-        llm = ChatGroq(model=name, api_key=settings.groq_api_key, temperature=0)
+    llm = ChatGroq(model=spec, api_key=settings.groq_api_key, temperature=0)
     return llm.with_structured_output(Prescription)
 
 
