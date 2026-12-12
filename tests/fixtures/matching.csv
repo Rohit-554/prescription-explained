@@ -1,0 +1,12 @@
+id,name,price,Is_discontinued,manufacturer_name,type,pack_size_label,short_composition1,short_composition2
+1,Dolo 650 Tablet,34.27,FALSE,Micro Labs Ltd,allopathy,strip of 15 tablets,Paracetamol (650mg),
+2,Calpol 250mg Tablet,20.0,FALSE,GSK,allopathy,strip of 15 tablets,Paracetamol (250mg),
+3,Calpol 250mg Paediatric Oral Suspension Strawberry,40.0,FALSE,GSK,allopathy,bottle of 60 ml Oral Suspension,Paracetamol (250mg/5ml),
+4,Pan-D Capsule PR,199.0,FALSE,Alkem,allopathy,strip of 15 capsule pr,Pantoprazole (40mg),Domperidone (30mg)
+5,PAN 40 Tablet,155.0,FALSE,Alkem,allopathy,strip of 15 tablets,Pantoprazole (40mg),
+6,Levocet Tablet,60.0,FALSE,Hetero,allopathy,strip of 10 tablets,Levocetirizine (5mg),
+7,Levocet M Tablet,150.0,FALSE,Hetero,allopathy,strip of 10 tablets,Levocetirizine (5mg),Montelukast (10mg)
+8,Augmentin 625 Duo Tablet,223.42,FALSE,GSK,allopathy,strip of 10 tablets,Amoxycillin (500mg),Clavulanic Acid (125mg)
+9,Ecosprin 75 Tablet,5.7,FALSE,USV,allopathy,strip of 14 tablets,Aspirin (75mg),
+10,Ecosprin-AV 75 Capsule,40.0,FALSE,USV,allopathy,strip of 15 capsules,Aspirin (75mg),Atorvastatin (10mg)
+11,Pacimol 500 Tablet,12.0,FALSE,Ipca,allopathy,strip of 15 tablets,Paracetamol (500mg),
