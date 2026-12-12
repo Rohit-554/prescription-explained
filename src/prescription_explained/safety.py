@@ -7,9 +7,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from dawai_dost.data.composition import moiety
-from dawai_dost.models import Claim, Line, Source, Warning
-from dawai_dost.sources import US_NAMES
+from prescription_explained.data.composition import moiety
+from prescription_explained.models import Claim, Line, Source, Warning
+from prescription_explained.sources import US_NAMES
 
 
 def product_source(line: Line) -> Source:

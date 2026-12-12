@@ -10,8 +10,8 @@ from pathlib import Path
 
 from loguru import logger
 
-from dawai_dost.data.composition import names_key
-from dawai_dost.models import Salt, Source
+from prescription_explained.data.composition import names_key
+from prescription_explained.models import Salt, Source
 
 FDA_URL = "https://api.fda.gov/drug/label.json"
 DAILYMED_URL = "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid={}"
@@ -156,7 +156,7 @@ class LabelClient:
 
 def _http_get(query: str) -> list[dict]:
     url = f"{FDA_URL}?{urllib.parse.urlencode({'search': query, 'limit': 10})}"
-    req = urllib.request.Request(url, headers={"User-Agent": "dawai-dost"})
+    req = urllib.request.Request(url, headers={"User-Agent": "prescription-explained"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r).get("results", [])

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from dawai_dost.data.build import SCHEMA, load_products
-from dawai_dost.matching import Matcher, Query
+from prescription_explained.data.build import SCHEMA, load_products
+from prescription_explained.matching import Matcher, Query
 
 FIXTURE = Path(__file__).parent / "fixtures" / "matching.csv"
 SURE = 0.8

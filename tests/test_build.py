@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from dawai_dost.data.build import SCHEMA, load_products
+from prescription_explained.data.build import SCHEMA, load_products
 
 FIXTURE = Path(__file__).parent / "fixtures" / "medicines.csv"
 

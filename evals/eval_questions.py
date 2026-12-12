@@ -20,9 +20,9 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from dawai_dost.config import load_settings
-from dawai_dost.graph import build_graph, create_deps, run_config
-from dawai_dost.models import Line, Source
+from prescription_explained.config import load_settings
+from prescription_explained.graph import build_graph, create_deps, run_config
+from prescription_explained.models import Line, Source
 
 DIR = Path(__file__).parent
 REFUSALS = {"dose_change", "stop_or_start", "diagnosis", "emergency", "other"}
@@ -91,7 +91,7 @@ def main() -> None:
 
 
 def _refusals():
-    from dawai_dost.safety import REFUSALS as R
+    from prescription_explained.safety import REFUSALS as R
 
     return R
 

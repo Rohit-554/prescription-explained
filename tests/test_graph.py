@@ -9,15 +9,15 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from PIL import Image
 
-from dawai_dost.config import load_settings
-from dawai_dost.data.build import SCHEMA, load_products
-from dawai_dost.explain import Writer
-from dawai_dost.graph import Deps, build_graph
-from dawai_dost.matching import Matcher
-from dawai_dost.models import Explanation, FieldConfidence, MedicineRecord, Prescription
-from dawai_dost.reader import PrescriptionReader
-from dawai_dost.safety import QuestionScope, Verdicts
-from dawai_dost.sources import LabelClient
+from prescription_explained.config import load_settings
+from prescription_explained.data.build import SCHEMA, load_products
+from prescription_explained.explain import Writer
+from prescription_explained.graph import Deps, build_graph
+from prescription_explained.matching import Matcher
+from prescription_explained.models import Explanation, FieldConfidence, MedicineRecord, Prescription
+from prescription_explained.reader import PrescriptionReader
+from prescription_explained.safety import QuestionScope, Verdicts
+from prescription_explained.sources import LabelClient
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

@@ -2,7 +2,7 @@
 
 import re
 
-from dawai_dost.models import Salt
+from prescription_explained.models import Salt
 
 # Spellings that name the same ingredient. Keys and values are normalised forms.
 SYNONYMS = {

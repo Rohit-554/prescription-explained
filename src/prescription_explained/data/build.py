@@ -1,6 +1,6 @@
 """Downloads the open datasets and builds the SQLite medicine database.
 
-Run with `uv run dawai-build-db`.
+Run with `uv run prescription-explained-build-db`.
 """
 
 import csv
@@ -12,8 +12,8 @@ from pathlib import Path
 import pdfplumber
 from loguru import logger
 
-from dawai_dost.config import load_settings
-from dawai_dost.data.composition import (
+from prescription_explained.config import load_settings
+from prescription_explained.data.composition import (
     detect_form,
     first_word,
     moiety,
@@ -93,7 +93,7 @@ def download(url: str, dest: Path) -> Path:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     logger.info(f"Downloading {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "dawai-dost-data-build"})
+    req = urllib.request.Request(url, headers={"User-Agent": "prescription-explained-data-build"})
     with urllib.request.urlopen(req, timeout=120) as r:
         dest.write_bytes(r.read())
     return dest

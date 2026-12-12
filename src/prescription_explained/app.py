@@ -1,6 +1,6 @@
 """The web app: upload a photo, check the reading, then see results and ask questions.
 
-Run with `uv run dawai-dost` and open http://127.0.0.1:8000.
+Run with `uv run prescription-explained` and open http://127.0.0.1:8000.
 """
 
 import base64
@@ -16,10 +16,10 @@ from langgraph.types import Command
 from loguru import logger
 from pydantic import BaseModel
 
-from dawai_dost.config import load_settings
-from dawai_dost.graph import build_graph, create_deps, run_config, sqlite_checkpointer
-from dawai_dost.models import Line, ScheduleItem, Source
-from dawai_dost.schedule import to_ics
+from prescription_explained.config import load_settings
+from prescription_explained.graph import build_graph, create_deps, run_config, sqlite_checkpointer
+from prescription_explained.models import Line, ScheduleItem, Source
+from prescription_explained.schedule import to_ics
 
 STATIC = Path(__file__).with_name("static")
 MAX_UPLOAD = 10 * 1024 * 1024
@@ -172,4 +172,4 @@ def search(q: str) -> list[dict]:
 def main() -> None:
     import uvicorn
 
-    uvicorn.run("dawai_dost.app:app", host="127.0.0.1", port=8000)
+    uvicorn.run("prescription_explained.app:app", host="127.0.0.1", port=8000)

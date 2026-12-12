@@ -5,8 +5,8 @@ Times come from the user's settings and the doctor's pattern, never from a model
 
 from datetime import date, datetime, time, timedelta
 
-from dawai_dost.config import Settings
-from dawai_dost.models import MedicineRecord, ScheduleItem, Slot
+from prescription_explained.config import Settings
+from prescription_explained.models import MedicineRecord, ScheduleItem, Slot
 
 SLOT_ORDER: tuple[Slot, ...] = ("morning", "afternoon", "night")
 EXTRA_DOSE_GAP = timedelta(hours=3)  # a second dose in the same slot, as in QID
@@ -61,7 +61,7 @@ def to_ics(items: list[ScheduleItem], start: date, stamp: datetime | None = None
         rule = "FREQ=DAILY" + (f";COUNT={item.days}" if item.days else "")
         lines += [
             "BEGIN:VEVENT",
-            f"UID:{stamp:%Y%m%dT%H%M%S}-{n}@dawai-dost",
+            f"UID:{stamp:%Y%m%dT%H%M%S}-{n}@prescription-explained",
             f"DTSTAMP:{stamp:%Y%m%dT%H%M%S}",
             f"DTSTART:{begin:%Y%m%dT%H%M%S}",
             f"DTEND:{begin + timedelta(minutes=10):%Y%m%dT%H%M%S}",

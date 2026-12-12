@@ -5,7 +5,7 @@ from functools import cache
 
 import numpy as np
 
-from dawai_dost.models import Source
+from prescription_explained.models import Source
 
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 CHUNK_CHARS = 600

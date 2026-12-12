@@ -1,6 +1,6 @@
 import pytest
 
-from dawai_dost.data.composition import (
+from prescription_explained.data.composition import (
     moiety_key,
     names_key,
     normalize_salt,
@@ -10,7 +10,7 @@ from dawai_dost.data.composition import (
     parse_generic_name,
     salts_key,
 )
-from dawai_dost.models import Salt
+from prescription_explained.models import Salt
 
 
 @pytest.mark.parametrize(

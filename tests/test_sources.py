@@ -1,9 +1,9 @@
 import sqlite3
 from pathlib import Path
 
-from dawai_dost.data.build import SCHEMA, load_products
-from dawai_dost.models import Salt
-from dawai_dost.sources import LabelClient, dataset_source
+from prescription_explained.data.build import SCHEMA, load_products
+from prescription_explained.models import Salt
+from prescription_explained.sources import LabelClient, dataset_source
 
 FIXTURE = Path(__file__).parent / "fixtures" / "medicines.csv"
 

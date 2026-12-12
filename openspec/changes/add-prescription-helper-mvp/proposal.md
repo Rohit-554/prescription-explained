@@ -29,7 +29,7 @@ None. This is the first change.
 
 ## Impact
 
-- New repository with a Python package `dawai_dost`, a FastAPI app and a single-page UI.
+- New repository with a Python package `prescription_explained`, a FastAPI app and a single-page UI.
 - Dependencies: LangGraph, LangChain (Google GenAI and Groq integrations), Pydantic, FastAPI, fastembed, sqlite-vec, rapidfuzz, Langfuse, pdfplumber.
 - Data build scripts download open datasets into `data/raw/` (git-ignored) and build `data/medicines.db`.
 - Optional free accounts: Gemini and Groq API keys (required for reading photos), Langfuse keys (optional, for tracing).

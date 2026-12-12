@@ -5,9 +5,9 @@ from collections.abc import Callable
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 
-from dawai_dost.models import Claim, Explanation, Line, Source
-from dawai_dost.retrieval import top_passages
-from dawai_dost.safety import (
+from prescription_explained.models import Claim, Explanation, Line, Source
+from prescription_explained.retrieval import top_passages
+from prescription_explained.safety import (
     JUDGE_INSTRUCTIONS,
     REFUSALS,
     QuestionScope,
@@ -16,7 +16,7 @@ from dawai_dost.safety import (
     classify_question,
     judge_prompt,
 )
-from dawai_dost.safety import SOURCE_LIMIT as JUDGE_LIMIT
+from prescription_explained.safety import SOURCE_LIMIT as JUDGE_LIMIT
 
 LANGUAGES = {"en": "simple English", "hi": "simple everyday Hindi in Devanagari script"}
 
@@ -157,7 +157,7 @@ class Writer:
 
 
 def build_writer(settings, config: dict | None = None) -> Writer:
-    from dawai_dost.llm import text_model
+    from prescription_explained.llm import text_model
 
     return Writer(
         text_model(settings, Explanation),

@@ -7,8 +7,8 @@ from langchain_core.runnables import Runnable
 from loguru import logger
 from pydantic import BaseModel
 
-from dawai_dost.config import Settings
-from dawai_dost.reader import gemini_chat
+from prescription_explained.config import Settings
+from prescription_explained.reader import gemini_chat
 
 
 def text_model(settings: Settings, schema: type[BaseModel]) -> Runnable:

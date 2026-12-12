@@ -4,7 +4,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from dawai_dost.models import Product, Salt
+from prescription_explained.models import Product, Salt
 
 PRODUCT_COLUMNS = (
     "id, name, manufacturer, price, pack, units, form, salts_json, "
@@ -14,7 +14,9 @@ PRODUCT_COLUMNS = (
 
 def connect(path: Path) -> sqlite3.Connection:
     if not path.exists():
-        raise FileNotFoundError(f"{path} not found. Build it with `uv run dawai-build-db`.")
+        raise FileNotFoundError(
+            f"{path} not found. Build it with `uv run prescription-explained-build-db`."
+        )
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn

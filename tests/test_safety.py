@@ -1,7 +1,15 @@
 import pytest
 
-from dawai_dost.models import Claim, FieldConfidence, Line, MedicineRecord, Product, Salt, Source
-from dawai_dost.safety import (
+from prescription_explained.models import (
+    Claim,
+    FieldConfidence,
+    Line,
+    MedicineRecord,
+    Product,
+    Salt,
+    Source,
+)
+from prescription_explained.safety import (
     QuestionScope,
     check_claims,
     classify_question,

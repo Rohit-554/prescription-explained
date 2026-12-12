@@ -4,9 +4,9 @@ import re
 import sqlite3
 import statistics
 
-from dawai_dost.data.composition import moiety_key, salts_key
-from dawai_dost.data.store import PRODUCT_COLUMNS, product_from_row
-from dawai_dost.models import Alternative, JanAushadhiItem, MedicineRecord, Product
+from prescription_explained.data.composition import moiety_key, salts_key
+from prescription_explained.data.store import PRODUCT_COLUMNS, product_from_row
+from prescription_explained.models import Alternative, JanAushadhiItem, MedicineRecord, Product
 
 # Prices below this per tablet are almost always data errors in the source dataset.
 MIN_PLAUSIBLE_PER_UNIT = 0.1

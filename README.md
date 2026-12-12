@@ -58,8 +58,8 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 cp .env.example .env          # add GOOGLE_API_KEY (free at aistudio.google.com); GROQ_API_KEY optional
-uv run dawai-build-db         # downloads the datasets and builds data/medicines.db (about a minute)
-uv run dawai-dost             # http://127.0.0.1:8000
+uv run prescription-explained-build-db         # downloads the datasets and builds data/medicines.db (about a minute)
+uv run prescription-explained             # http://127.0.0.1:8000
 ```
 
 Langfuse tracing turns on when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set; every model call in a run then shows up as one trace.

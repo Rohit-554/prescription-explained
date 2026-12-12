@@ -1,4 +1,4 @@
-from dawai_dost.models import FieldConfidence, MedicineRecord, Product, Salt
+from prescription_explained.models import FieldConfidence, MedicineRecord, Product, Salt
 
 
 def record(**conf):

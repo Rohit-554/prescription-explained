@@ -17,17 +17,17 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from loguru import logger
 
-from dawai_dost.alternatives import cheaper_options, jan_aushadhi
-from dawai_dost.config import Settings
-from dawai_dost.data.composition import moiety
-from dawai_dost.data.store import PRODUCT_COLUMNS, product_from_row
-from dawai_dost.explain import Writer, rx_source
-from dawai_dost.matching import Matcher
-from dawai_dost.models import Line, MedicineRecord, Prescription, Product, Salt, Source
-from dawai_dost.reader import PrescriptionReader
-from dawai_dost.safety import duplicate_warnings, interaction_warnings, product_source
-from dawai_dost.schedule import build_schedule
-from dawai_dost.sources import LabelClient, dataset_source
+from prescription_explained.alternatives import cheaper_options, jan_aushadhi
+from prescription_explained.config import Settings
+from prescription_explained.data.composition import moiety
+from prescription_explained.data.store import PRODUCT_COLUMNS, product_from_row
+from prescription_explained.explain import Writer, rx_source
+from prescription_explained.matching import Matcher
+from prescription_explained.models import Line, MedicineRecord, Prescription, Product, Salt, Source
+from prescription_explained.reader import PrescriptionReader
+from prescription_explained.safety import duplicate_warnings, interaction_warnings, product_source
+from prescription_explained.schedule import build_schedule
+from prescription_explained.sources import LabelClient, dataset_source
 
 EXPLAIN_RETRY_SECONDS = 5.0
 
@@ -237,10 +237,10 @@ def run_config(thread_id: str, deps: Deps) -> dict[str, Any]:
 
 def create_deps(settings: Settings) -> Deps:
     """Real models, database and caches, as used by the app."""
-    from dawai_dost.data.store import connect
-    from dawai_dost.explain import build_writer
-    from dawai_dost.llm import tracing_callbacks
-    from dawai_dost.reader import build_reader
+    from prescription_explained.data.store import connect
+    from prescription_explained.explain import build_writer
+    from prescription_explained.llm import tracing_callbacks
+    from prescription_explained.reader import build_reader
 
     config = {"callbacks": tracing_callbacks(settings)}
     conn = connect(settings.db_path)

@@ -13,9 +13,9 @@ from functools import cached_property
 
 from rapidfuzz import fuzz, process
 
-from dawai_dost.data.composition import moiety, normalize_strength
-from dawai_dost.data.store import PRODUCT_COLUMNS, product_from_row
-from dawai_dost.models import Product, Salt
+from prescription_explained.data.composition import moiety, normalize_strength
+from prescription_explained.data.store import PRODUCT_COLUMNS, product_from_row
+from prescription_explained.models import Product, Salt
 
 _PREFIX = re.compile(
     r"^(?:tab|tabs|tablet|cap|caps|capsule|syp|syrup|inj|injection|susp|oint|gel|drops?|t|c)"

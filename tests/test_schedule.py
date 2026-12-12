@@ -1,8 +1,8 @@
 from datetime import date, datetime, time
 
-from dawai_dost.config import load_settings
-from dawai_dost.models import FieldConfidence, MedicineRecord
-from dawai_dost.schedule import build_schedule, to_ics
+from prescription_explained.config import load_settings
+from prescription_explained.models import FieldConfidence, MedicineRecord
+from prescription_explained.schedule import build_schedule, to_ics
 
 SURE = FieldConfidence(name=1, dose=1, timing=1, duration=1)
 

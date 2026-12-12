@@ -1,7 +1,7 @@
 from langchain_core.runnables import RunnableLambda
 
-from dawai_dost.explain import Writer, rx_source
-from dawai_dost.models import (
+from prescription_explained.explain import Writer, rx_source
+from prescription_explained.models import (
     Claim,
     Explanation,
     FieldConfidence,
@@ -11,8 +11,8 @@ from dawai_dost.models import (
     Salt,
     Source,
 )
-from dawai_dost.retrieval import chunks, top_passages
-from dawai_dost.safety import QuestionScope, Verdicts
+from prescription_explained.retrieval import chunks, top_passages
+from prescription_explained.safety import QuestionScope, Verdicts
 
 SURE = FieldConfidence(name=1, dose=1, timing=1, duration=1)
 LINE = Line(
@@ -45,7 +45,7 @@ def test_prescription_source_describes_the_doctors_instructions():
 
 
 def test_timing_for_sos_and_three_times_a_day():
-    from dawai_dost.explain import timing_phrase
+    from prescription_explained.explain import timing_phrase
 
     sos = MedicineRecord(name_as_written="x", as_needed=True, confidence=SURE)
     tds = MedicineRecord(name_as_written="x", morning=1, afternoon=1, night=1, confidence=SURE)

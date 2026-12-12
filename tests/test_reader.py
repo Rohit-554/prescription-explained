@@ -3,9 +3,9 @@ import io
 from langchain_core.runnables import RunnableLambda
 from PIL import Image
 
-from dawai_dost.config import load_settings
-from dawai_dost.models import FieldConfidence, MedicineRecord, Prescription
-from dawai_dost.reader import PrescriptionReader, build_reader, prepare_image
+from prescription_explained.config import load_settings
+from prescription_explained.models import FieldConfidence, MedicineRecord, Prescription
+from prescription_explained.reader import PrescriptionReader, build_reader, prepare_image
 
 
 def png(w=3000, h=1500) -> bytes:

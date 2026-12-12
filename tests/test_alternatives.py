@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from dawai_dost.alternatives import cheaper_options, jan_aushadhi, units_per_course
-from dawai_dost.data.build import SCHEMA, load_products
-from dawai_dost.data.store import PRODUCT_COLUMNS, product_from_row
-from dawai_dost.models import FieldConfidence, MedicineRecord
+from prescription_explained.alternatives import cheaper_options, jan_aushadhi, units_per_course
+from prescription_explained.data.build import SCHEMA, load_products
+from prescription_explained.data.store import PRODUCT_COLUMNS, product_from_row
+from prescription_explained.models import FieldConfidence, MedicineRecord
 
 FIXTURE = Path(__file__).parent / "fixtures" / "medicines.csv"
 SURE = FieldConfidence(name=1, dose=1, timing=1, duration=1)
@@ -65,8 +65,8 @@ def test_jan_aushadhi_availability(conn):
 
 
 def test_implausibly_cheap_outliers_are_dropped():
-    from dawai_dost.alternatives import cheaper_options as options_for
-    from dawai_dost.models import Product, Salt
+    from prescription_explained.alternatives import cheaper_options as options_for
+    from prescription_explained.models import Product, Salt
 
     c = sqlite3.connect(":memory:")
     c.row_factory = sqlite3.Row

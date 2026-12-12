@@ -11,12 +11,12 @@ from pathlib import Path
 
 from langchain_core.runnables import Runnable
 
-from dawai_dost.config import load_settings
-from dawai_dost.data.composition import moiety_key
-from dawai_dost.data.store import connect
-from dawai_dost.matching import Matcher
-from dawai_dost.models import Prescription
-from dawai_dost.reader import gemini, messages_for, prepare_image
+from prescription_explained.config import load_settings
+from prescription_explained.data.composition import moiety_key
+from prescription_explained.data.store import connect
+from prescription_explained.matching import Matcher
+from prescription_explained.models import Prescription
+from prescription_explained.reader import gemini, messages_for, prepare_image
 
 DIR = Path(__file__).with_name("prescriptions")
 FIELDS = ("salts", "timing", "food", "days")

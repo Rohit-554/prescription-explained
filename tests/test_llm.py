@@ -1,6 +1,6 @@
-from dawai_dost.config import load_settings
-from dawai_dost.llm import text_model, tracing_callbacks
-from dawai_dost.models import Explanation
+from prescription_explained.config import load_settings
+from prescription_explained.llm import text_model, tracing_callbacks
+from prescription_explained.models import Explanation
 
 
 def test_tracing_is_off_without_keys():

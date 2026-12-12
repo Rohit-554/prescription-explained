@@ -4,8 +4,8 @@ from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 from PIL import Image
 
-from dawai_dost import app as web
-from dawai_dost.graph import build_graph
+from prescription_explained import app as web
+from prescription_explained.graph import build_graph
 
 from .test_graph import READING, make_deps
 
@@ -49,7 +49,7 @@ def test_full_flow(tmp_path):
 
 
 def test_not_a_prescription(tmp_path):
-    from dawai_dost.models import Prescription
+    from prescription_explained.models import Prescription
 
     c = client(tmp_path, Prescription(is_prescription=False))
     assert c.post("/api/runs", files=photo()).json()["status"] == "not_prescription"

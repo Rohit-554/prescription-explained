@@ -2,7 +2,7 @@ from datetime import time
 
 import pytest
 
-from dawai_dost.config import ConfigError, load_settings
+from prescription_explained.config import ConfigError, load_settings
 
 
 def test_defaults_need_no_keys():

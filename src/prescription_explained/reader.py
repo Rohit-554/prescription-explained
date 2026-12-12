@@ -11,8 +11,8 @@ from langchain_core.runnables import Runnable
 from loguru import logger
 from PIL import Image, ImageOps
 
-from dawai_dost.config import Settings
-from dawai_dost.models import Prescription
+from prescription_explained.config import Settings
+from prescription_explained.models import Prescription
 
 MAX_SIDE = 1600
 
