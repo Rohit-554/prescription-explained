@@ -1,0 +1,48 @@
+schema: spec-driven
+
+context: |
+  Dawai Dost: a prescription helper for India. A user photographs a doctor's prescription
+  and gets each medicine explained in plain Hindi or English, a dosage schedule, cheaper
+  generic options from Jan Aushadhi, and warnings for duplicates and interactions.
+  Stack: Python 3.12 with uv, LangGraph and LangChain, Pydantic structured outputs,
+  FastAPI with a plain HTML page, SQLite (FTS5 plus sqlite-vec) for retrieval, fastembed
+  for local embeddings, Langfuse for tracing.
+  Hard constraint: free to run. LLMs use free tiers (Gemini with vision first, Groq as
+  backup). Data is open: Indian Medicine Dataset (MIT) for brand to salt and price,
+  Jan Aushadhi product list for generics, openFDA drug labels for label facts.
+  Safety rule: the app explains what the doctor wrote. It never diagnoses, never changes
+  a dose and never makes a medical claim without a cited source; otherwise it refuses.
+  Reference hardware: Windows laptop, Ryzen 5 4600H, 32 GB RAM, GTX 1650.
+  Conventions: conventional commits, small focused commits, no secrets in the repo
+  (keys in .env, .env.example lists names only), MIT licence.
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
