@@ -3,387 +3,457 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dawai Dost — read your prescription</title>
+<title>Prescription reader — Dawai Dost</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --desk: #e7e0d2; --paper: #fbf8f1; --paper-2: #f4efe3;
-    --ink: #1c2a44; --ink-2: #44506a; --faint: #8a8f9c; --rule: rgba(28,42,68,.14);
-    --stamp: #b3392b; --sage: #4c6b4f; --ochre: #a8741a; --plum: #6c4675; --teal: #2f6f77;
-    --marker: #fbe38a;
-    --serif: "Instrument Serif", "Tiro Devanagari Hindi", Georgia, serif;
-    --sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --ink: #222; --ink-2: #4b4b4b; --muted: #6e6e6e; --line: #e1e1e1; --band: #f8f8f8;
+    --blue: #1366d6; --blue-dark: #0d54b3; --blue-50: #eef4fd;
+    --brand: #d7373f; --green: #128052; --green-50: #e9f6ef; --amber-50: #fff6dc; --amber: #8a5b00; --red-50: #fdeceb;
+    --font: "Source Sans 3", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  html[lang="hi"] { --serif: "Tiro Devanagari Hindi", "Instrument Serif", Georgia, serif;
-                    --sans: "IBM Plex Sans Devanagari", "IBM Plex Sans", system-ui, sans-serif; }
+  html[lang="hi"] { --font: "Noto Sans Devanagari", "Source Sans 3", system-ui, sans-serif; }
   * { box-sizing: border-box; }
-  /* Spacing letters apart breaks Devanagari's joined headline, so Hindi keeps natural spacing. */
-  html[lang="hi"] * { letter-spacing: 0 !important; }
-  html[lang="hi"] :is(.tagline, .meta, .progress, .kicker, .sec, label.f, .label-top, .dosing small, .wrote small,
-    .ledger .save, .stamp, .legend small, .organizer thead th, .organizer tbody th span) { font-family: var(--sans); }
-  body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font: 17px/1.55 var(--font); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; }
   .hidden { display: none !important; }
-  a { color: var(--ink); text-decoration-color: var(--stamp); text-underline-offset: 3px; }
-  button { font: inherit; color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 700px) { .wrap { padding: 0 18px; } }
+  svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* the pad */
-  .sheet { max-width: 1000px; margin: 28px auto 40px; background: var(--paper); padding: 0 56px 48px;
-           box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -18px rgba(60,45,20,.35); position: relative; }
-  @media (max-width: 720px) { .sheet { margin: 0; padding: 0 20px 32px; } }
+  /* nav */
+  nav.top { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 10; }
+  nav.top .wrap { display: flex; align-items: center; height: 64px; gap: 28px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--ink); }
+  .logo:hover { text-decoration: none; }
+  .logo .sq { width: 30px; height: 30px; border-radius: 7px; background: var(--brand); color: #fff; display: grid; place-items: center;
+              font: italic 700 19px Georgia, serif; }
+  .navlinks { display: flex; gap: 24px; font-size: 15px; }
+  .navlinks a { color: var(--ink-2); }
+  .navright { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .langsel { border: 1px solid var(--line); border-radius: 999px; display: flex; padding: 2px; }
+  .langsel button { border: 0; background: none; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+  .langsel button.on { background: var(--ink); color: #fff; }
+  @media (max-width: 800px) { .navlinks { display: none; } }
 
-  .letterhead { display: flex; justify-content: space-between; align-items: flex-end; padding: 34px 0 14px; gap: 16px; }
-  .mark { font-family: var(--serif); font-size: 40px; line-height: 1; letter-spacing: -.01em; }
-  .mark .rx { color: var(--stamp); font-style: italic; margin-right: 6px; }
-  .tagline { font: 500 11.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin-top: 8px; }
-  .lang { font: 500 13px var(--mono); }
-  .lang button { background: none; border: 0; cursor: pointer; padding: 2px 2px; color: var(--faint); }
-  .lang button.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--stamp); text-decoration-thickness: 2px; text-underline-offset: 5px; }
-  .lang span { color: var(--rule); margin: 0 6px; }
-  .double { border-top: 3px solid var(--stamp); border-bottom: 1px solid var(--stamp); height: 6px; margin-bottom: 8px; }
-  .meta { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--faint); letter-spacing: .04em; }
-  .meta b { color: var(--ink-2); font-weight: 500; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid transparent; cursor: pointer;
+         border-radius: 999px; font-weight: 700; font-size: 16px; padding: 9px 22px; text-decoration: none !important; transition: background .12s; }
+  .btn.blue { background: var(--blue); color: #fff; }
+  .btn.blue:hover { background: var(--blue-dark); }
+  .btn.blue:disabled { background: #b9c7da; cursor: default; }
+  .btn.big { font-size: 18px; padding: 13px 34px; }
+  .btn.outline { border-color: var(--ink); color: var(--ink); background: #fff; }
+  .btn.outline:hover { background: var(--ink); color: #fff; }
+  .btn.small { font-size: 14px; padding: 6px 16px; }
+  .link { background: none; border: 0; padding: 0; color: var(--blue); cursor: pointer; font-weight: 600; }
 
-  /* progress, written like a pad's numbered lines */
-  .progress { display: flex; gap: 22px; font: 12.5px var(--mono); color: var(--faint); margin: 26px 0 30px; flex-wrap: wrap; }
-  .progress span.on { color: var(--ink); }
-  .progress span.on::before { content: "→ "; color: var(--stamp); }
-  .progress span.done { text-decoration: line-through; text-decoration-color: var(--stamp); }
+  /* hero + tool */
+  .hero { text-align: center; padding: 56px 0 28px; }
+  .hero h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.1; font-weight: 800; margin: 0 0 12px; letter-spacing: -.01em; }
+  .hero p { font-size: 19px; color: var(--ink-2); margin: 0 auto; max-width: 640px; }
+  .tool { max-width: 860px; margin: 28px auto 0; }
+  .dropcard { border-radius: 16px; background: linear-gradient(180deg, #f4f7fc 0%, #eef3fb 100%); border: 2px dashed transparent;
+              padding: 44px 24px 36px; text-align: center; transition: .15s; }
+  .dropcard.over { border-color: var(--blue); background: var(--blue-50); }
+  .dropcard .art { width: 150px; height: 110px; margin: 0 auto 18px; display: block; }
+  .dropcard .or { color: var(--muted); font-size: 15px; margin-top: 12px; }
+  .dropcard img.preview { max-height: 260px; max-width: 100%; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); margin-bottom: 18px; }
+  .fine { font-size: 13.5px; color: var(--muted); margin-top: 14px; }
+  .fine b { color: var(--ink-2); font-weight: 600; }
+  .error { color: #c9252d; margin-top: 12px; font-size: 15px; }
 
-  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; margin: 0; }
-  h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.02; }
-  h1 i, h2 i { color: var(--stamp); }
-  h2 { font-size: 32px; line-height: 1.1; }
-  .kicker { font: 500 11.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--stamp); margin-bottom: 10px; }
-  .lede { font-size: 18px; color: var(--ink-2); max-width: 34em; margin: 18px 0 0; }
-  .small { font-size: 13.5px; color: var(--faint); }
-  .rule { border: 0; border-top: 1px solid var(--rule); margin: 36px 0; }
+  .stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; padding: 28px 0 56px; }
+  .stats div { text-align: center; }
+  .stats b { display: block; font-size: 28px; font-weight: 800; }
+  .stats span { font-size: 14px; color: var(--muted); }
 
-  /* intro */
-  .intro { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: start; }
-  @media (max-width: 820px) { .intro { grid-template-columns: 1fr; gap: 28px; } }
-  .promises { list-style: none; padding: 0; margin: 30px 0 0; counter-reset: p; }
-  .promises li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; padding: 12px 0; border-top: 1px solid var(--rule); }
-  .promises li::before { content: counter(p, decimal-leading-zero); font: 12px var(--mono); color: var(--stamp); padding-top: 4px; }
-  .promises b { font-weight: 600; display: block; }
-  .promises span { color: var(--ink-2); font-size: 14.5px; }
+  /* bands */
+  .band { padding: 64px 0; }
+  .band.grey { background: var(--band); }
+  .band h2 { text-align: center; font-size: 32px; font-weight: 800; margin: 0 0 36px; line-height: 1.2; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: 1000px; margin: 0 auto; }
+  @media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+  .steps ol { margin: 0; padding-left: 22px; font-size: 18px; }
+  .steps li { margin-bottom: 14px; padding-left: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+  .cards .c .ic { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; }
+  .cards .c .ic svg { width: 26px; height: 26px; }
+  .cards h3 { font-size: 19px; margin: 0 0 6px; font-weight: 700; }
+  .cards p { margin: 0; color: var(--ink-2); font-size: 16px; }
+  .faq { max-width: 820px; margin: 0 auto; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .faq summary { font-weight: 700; font-size: 18px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-weight: 400; font-size: 24px; line-height: 1; color: var(--muted); }
+  .faq details[open] summary::after { content: "–"; }
+  .faq p { margin: 10px 0 0; color: var(--ink-2); }
 
-  .tray { border: 1px dashed rgba(28,42,68,.35); padding: 26px; cursor: pointer; text-align: center; background:
-          repeating-linear-gradient(transparent 0 31px, rgba(28,42,68,.07) 31px 32px), var(--paper-2); transition: background-color .15s; }
-  .tray:hover, .tray.over { border-color: var(--stamp); }
-  .tray .big { font-family: var(--serif); font-size: 26px; line-height: 1.2; margin: 34px 0 6px; }
-  .tray .big i { color: var(--stamp); }
-  .tray img { max-width: 100%; max-height: 300px; display: block; margin: 0 auto; transform: rotate(-1.2deg);
-              box-shadow: 0 10px 24px -10px rgba(0,0,0,.4); border: 6px solid #fff; }
-  .btn { display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer; background: var(--ink); color: var(--paper);
-         font: 500 15px var(--sans); padding: 13px 22px; text-decoration: none; letter-spacing: .01em; transition: background .15s; }
-  .btn:hover { background: #0f1a2e; }
-  .btn:disabled { background: #b7b9bf; cursor: default; }
-  .btn.wide { width: 100%; justify-content: center; margin-top: 16px; }
-  .btn.line { background: none; color: var(--ink); border: 1px solid var(--ink); }
-  .btn.line:hover { background: var(--ink); color: var(--paper); }
-  .btn .arrow { font-family: var(--serif); font-size: 20px; line-height: 0; }
-  .textbtn { background: none; border: 0; padding: 0; cursor: pointer; font: 500 14px var(--sans); color: var(--ink);
-             text-decoration: underline; text-decoration-color: var(--stamp); text-underline-offset: 4px; }
-  .textbtn.quiet { color: var(--faint); text-decoration-color: var(--rule); font-size: 13px; }
-  .error { color: var(--stamp); font-size: 14px; margin-top: 12px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 36px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 
-  /* transcription (check step) */
-  .transcript { margin-top: 26px; border-top: 2px solid var(--ink); }
-  .tline { display: grid; grid-template-columns: 44px 1fr; gap: 0 18px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
-  .tline .no { font: 12px var(--mono); color: var(--stamp); padding-top: 6px; }
-  .tline .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .wrote { font-family: var(--serif); font-size: 26px; font-style: italic; line-height: 1.2; }
-  .wrote small { font: 11.5px var(--mono); font-style: normal; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
-  .grid6 { display: grid; grid-template-columns: 2.2fr repeat(3, .55fr) .7fr 1fr 1.1fr; gap: 14px; margin-top: 14px; align-items: end; }
-  @media (max-width: 820px) { .grid6 { grid-template-columns: repeat(3, 1fr); } .grid6 .span { grid-column: 1 / -1; } }
-  label.f { display: flex; flex-direction: column; gap: 4px; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-  input, select { font: 15px var(--sans); color: var(--ink); background: transparent; border: 0; border-bottom: 1.5px solid rgba(28,42,68,.35);
-                  padding: 6px 2px; width: 100%; outline: none; border-radius: 0; }
-  input[type=number] { font: 500 18px var(--mono); text-align: center; }
-  input:focus, select:focus { border-bottom-color: var(--stamp); }
-  .marked { background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%) !important; }
-  .checknote { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
-  .checknote mark { background: var(--marker); padding: 0 4px; }
-  .sos { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
-  .sos input { width: 16px; height: 16px; accent-color: var(--ink); }
-  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; gap: 16px; flex-wrap: wrap; }
+  /* app views (check + results) */
+  .appbar { padding: 28px 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .appbar h1 { font-size: 30px; font-weight: 800; margin: 0; }
+  .crumbs { display: flex; gap: 8px; align-items: center; font-size: 14.5px; color: var(--muted); }
+  .crumbs span.on { color: var(--ink); font-weight: 700; }
+  .crumbs i { font-style: normal; color: #c4c4c4; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin: 18px 0; }
+  .panel-h { padding: 16px 22px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .panel-h h2 { font-size: 20px; margin: 0; font-weight: 700; }
+  .panel-b { padding: 20px 22px; }
+  .muted { color: var(--muted); font-size: 15px; }
 
-  /* warnings: a note in the margin, in stamp ink */
-  .warn { border-left: 3px solid var(--stamp); padding: 4px 0 4px 18px; margin: 0 0 30px; }
-  .warn .kicker { margin-bottom: 6px; }
-  .warn p { margin: 4px 0; font-size: 15.5px; }
-  .warn.soft { border-color: var(--ochre); } .warn.soft .kicker { color: var(--ochre); }
+  .line { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .line-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .written { font-size: 15px; color: var(--muted); }
+  .written b { color: var(--ink); font-size: 17px; }
+  .grid { display: grid; grid-template-columns: 2.4fr repeat(3, .7fr) .8fr 1fr 1.2fr; gap: 12px; align-items: end; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } .grid .span { grid-column: 1 / -1; } }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  input, select { font: 16px var(--font); color: var(--ink); border: 1px solid #c9c9c9; border-radius: 6px; padding: 7px 9px; background: #fff; width: 100%; }
+  input:focus, select:focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: var(--blue); }
+  .flag { background: var(--amber-50); border-color: #e8b93c; }
+  .checknote { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--amber); background: var(--amber-50);
+               padding: 3px 10px; border-radius: 6px; }
+  .sos { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; cursor: pointer; }
+  .sos input { width: 16px; height: 16px; accent-color: var(--blue); }
 
-  /* dispensing labels */
-  .rxsign { font-family: var(--serif); font-style: italic; font-size: 56px; color: var(--stamp); line-height: 1; margin: 6px 0 4px; }
-  .label { border: 1.5px solid var(--ink); margin: 18px 0 26px; background: #fffdf8; }
-  .label-top { display: flex; justify-content: space-between; gap: 10px; padding: 8px 16px; border-bottom: 1.5px solid var(--ink);
-               font: 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-  .label-top span:last-child { color: var(--faint); text-transform: none; letter-spacing: 0; }
-  .label-main { display: grid; grid-template-columns: 1fr auto; gap: 20px; padding: 18px 16px 16px; align-items: start; }
-  @media (max-width: 720px) { .label-main { grid-template-columns: 1fr; } }
-  .label h3 { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.05; margin: 0; }
-  .salts { font: 13.5px var(--mono); color: var(--ink-2); margin-top: 6px; }
-  .dir { font-size: 14.5px; color: var(--ink-2); margin-top: 8px; }
-  .dosing { display: grid; grid-template-columns: repeat(3, 64px); text-align: center; border: 1px solid var(--rule); }
-  .dosing div { padding: 8px 0 6px; }
-  .dosing div + div { border-left: 1px solid var(--rule); }
-  .dosing b { display: block; font: 400 34px/1 var(--serif); }
-  .dosing small { font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-  .dosing .zero b { color: #c9c6bd; }
-  .dosing.sos { grid-template-columns: 1fr; width: 192px; }
-  .dosing.sos b { font-size: 24px; color: var(--stamp); }
-  .label-body { display: grid; grid-template-columns: 1.35fr 1fr; border-top: 1px solid var(--rule); }
-  @media (max-width: 720px) { .label-body { grid-template-columns: 1fr; } }
-  .label-body > div { padding: 16px; }
-  .label-body > div + div { border-left: 1px solid var(--rule); background: var(--paper-2); }
-  @media (max-width: 720px) { .label-body > div + div { border-left: 0; border-top: 1px solid var(--rule); } }
-  .sec { font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
-  .facts p { margin: 0 0 10px; font-size: 15.5px; }
-  .facts p:last-child { margin: 0; }
-  sup.fn a { font: 500 10.5px var(--mono); color: var(--stamp); text-decoration: none; margin-left: 2px; }
-  .ledger { font-size: 14.5px; }
-  .ledger .row { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; }
-  .ledger .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
-  .ledger .dots { flex: 1; border-bottom: 1.5px dotted rgba(28,42,68,.35); transform: translateY(-4px); min-width: 12px; }
-  .ledger .price { font: 14px var(--mono); }
-  .ledger .save { font: 500 12px var(--mono); color: var(--sage); display: block; text-align: right; margin-top: -2px; }
-  .ledger .current { color: var(--faint); }
-  .stamp { display: inline-block; margin-top: 16px; padding: 6px 12px; border: 2px solid var(--sage); color: var(--sage);
-           font: 500 11.5px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg);
-           opacity: .9; mix-blend-mode: multiply; }
-  .stamp b { display: block; font-size: 13px; letter-spacing: .12em; }
-  .pricenote { font-size: 13px; color: var(--faint); margin-top: -10px; }
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .side { position: sticky; top: 84px; }
+  .sum { display: grid; gap: 14px; }
+  .sum .k { font-size: 14px; color: var(--muted); }
+  .sum .v { font-size: 26px; font-weight: 800; }
+  .sum .v.green { color: var(--green); }
 
-  /* pill organizer */
-  .organizer { overflow-x: auto; margin-top: 18px; }
-  .organizer table { border-collapse: collapse; width: 100%; table-layout: fixed; }
-  .organizer col.slotcol { width: 150px; }
-  .organizer th, .organizer td { border: 1px solid var(--rule); text-align: center; padding: 0; }
-  .organizer thead th { font: 11px var(--mono); color: var(--faint); padding: 6px 4px; font-weight: 400; }
-  .organizer tbody th { text-align: left; padding: 10px 14px; font-weight: 400; white-space: nowrap; background: var(--paper-2); }
-  .organizer tbody th b { font-family: var(--serif); font-size: 20px; font-weight: 400; display: block; line-height: 1.1; }
-  .organizer tbody th span { font: 12px var(--mono); color: var(--faint); }
-  .organizer td { height: 58px; vertical-align: middle; min-width: 30px; }
-  .cell { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; padding: 4px; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 14px; }
-  .legend span { display: inline-flex; align-items: center; gap: 8px; }
-  .legend small { color: var(--faint); font: 12px var(--mono); }
-  .schedhead { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+  .alert { border-radius: 10px; padding: 14px 18px; margin: 18px 0; background: var(--red-50); border: 1px solid #f3c1bd; }
+  .alert h3 { margin: 0 0 6px; font-size: 16px; color: #b3261e; display: flex; gap: 8px; align-items: center; }
+  .alert p { margin: 4px 0; font-size: 15.5px; }
+  .alert.soft { background: var(--amber-50); border-color: #f0d68f; } .alert.soft h3 { color: var(--amber); }
 
-  /* questions */
-  .ask { display: grid; grid-template-columns: 1fr auto; gap: 14px; margin-top: 18px; align-items: end; }
-  .ask input { font-family: var(--serif); font-size: 24px; padding: 6px 2px; }
-  .ask input::placeholder { color: #b4b3ad; font-style: italic; }
-  .tries { margin-top: 12px; font-size: 14px; color: var(--faint); }
-  .tries button { background: none; border: 0; padding: 0; margin: 0 14px 6px 0; cursor: pointer; font: 14px var(--sans); color: var(--ink-2);
-                  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
-  .tries button:hover { text-decoration-color: var(--stamp); }
-  .qa { margin-top: 26px; }
-  .qa .q { font-family: var(--serif); font-style: italic; font-size: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
-  .qa .q::before { content: "Q. "; color: var(--stamp); font-style: normal; }
-  .qa .a { margin: 8px 0 18px; font-size: 15.5px; }
+  .med-h { padding: 18px 22px; display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .med-h h3 { margin: 0; font-size: 22px; font-weight: 800; }
+  .med-h .salts { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
+  .med-h .as { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { font-size: 13.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #f0f0f0; color: var(--ink-2); }
+  .dose { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .dose div { width: 64px; text-align: center; padding: 6px 0; }
+  .dose div + div { border-left: 1px solid var(--line); }
+  .dose b { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .dose small { font-size: 12px; color: var(--muted); }
+  .dose .zero b { color: #c8c8c8; }
+  .dose.sos div { width: 160px; } .dose.sos b { color: var(--brand); font-size: 20px; }
+  .med-b { display: grid; grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 760px) { .med-b { grid-template-columns: 1fr; } }
+  .med-b > div { padding: 16px 22px; }
+  .med-b > div + div { border-left: 1px solid var(--line); background: #fcfcfc; }
+  @media (max-width: 760px) { .med-b > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+  .sec { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  html[lang="hi"] .sec { letter-spacing: 0; }
+  .facts p { margin: 0 0 8px; font-size: 16px; }
+  sup a { font-size: 11px; font-weight: 700; margin-left: 2px; }
+  .alt { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #efefef; font-size: 15px; }
+  .alt:last-of-type { border-bottom: 0; }
+  .alt .p { text-align: right; white-space: nowrap; }
+  .alt .save { display: block; color: var(--green); font-weight: 700; font-size: 13.5px; }
+  .ja { margin-top: 12px; background: var(--green-50); color: var(--green); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+  .ja b { display: block; }
+
+  table.sched { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sched th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.sched td { padding: 10px 8px; border-bottom: 1px solid #efefef; vertical-align: top; }
+  table.sched td.when { white-space: nowrap; font-weight: 700; }
+  table.sched td.when span { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
+
+  .askrow { display: flex; gap: 10px; }
+  .askrow input { flex: 1; padding: 10px 12px; }
+  .sugg { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sugg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+  .sugg button:hover { border-color: var(--blue); color: var(--blue); }
+  .qa .q { font-weight: 700; margin-top: 16px; }
+  .qa .a { margin-top: 4px; }
   .qa .a p { margin: 0 0 6px; }
-  .qa .a.refuse { color: var(--stamp); }
+  .qa .a.refuse { color: var(--amber); }
+  ol.notes { font-size: 14px; color: var(--ink-2); padding-left: 22px; margin: 0; }
+  ol.notes li { margin-bottom: 8px; }
+  ol.notes li:target { background: var(--amber-50); }
 
-  /* footnotes */
-  .notes { columns: 2; column-gap: 36px; font-size: 13px; color: var(--ink-2); padding-left: 20px; margin: 14px 0 0; }
-  @media (max-width: 720px) { .notes { columns: 1; } }
-  .notes li { break-inside: avoid; margin-bottom: 10px; }
-  .notes li::marker { font-family: var(--mono); color: var(--stamp); }
-  .notes li:target { background: var(--marker); }
-  .notes b { font-weight: 600; color: var(--ink); }
-
-  .fineprint { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--faint);
-               display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .fineprint b { color: var(--stamp); font-weight: 500; }
-
-  /* while waiting: a line being written */
-  .writing { position: fixed; inset: 0; background: rgba(231,224,210,.9); display: grid; place-items: center; z-index: 20; }
-  .writing .card { background: var(--paper); padding: 30px 36px; width: min(420px, 90vw); box-shadow: 0 18px 40px -18px rgba(60,45,20,.4); }
-  .writing .t { font-family: var(--serif); font-size: 28px; }
-  .writing .s { font: 13px var(--mono); color: var(--ink-2); margin-top: 6px; min-height: 1.4em; }
-  .pen { height: 2px; background: var(--ink); margin-top: 18px; transform-origin: left; animation: pen 1.8s ease-in-out infinite; }
-  @keyframes pen { 0% { transform: scaleX(0); } 70% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+  .overlay { position: fixed; inset: 0; background: rgba(255,255,255,.88); display: grid; place-items: center; z-index: 30; }
+  .overlay .box { text-align: center; }
+  .spin { width: 44px; height: 44px; border: 4px solid var(--blue-50); border-top-color: var(--blue); border-radius: 50%;
+          animation: spin .9s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay b { font-size: 20px; display: block; }
 </style>
 </head>
 <body>
-<div class="sheet">
-  <div class="letterhead">
-    <div>
-      <div class="mark"><span class="rx">℞</span>Dawai Dost</div>
-      <div class="tagline" data-t="tagline"></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.5 3 3 6 6 7.5M11 5c-.8 3.6-3.6 6.6-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></symbol>
+</svg>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="sq">℞</span>Dawai Dost</a>
+    <div class="navlinks" id="navlinks">
+      <a href="/#how" data-t="navHow"></a><a href="/#features" data-t="navFeatures"></a><a href="/#faq" data-t="navFaq"></a>
     </div>
-    <div class="lang"><button data-lang="en">English</button><span>/</span><button data-lang="hi">हिंदी</button></div>
+    <div class="navright">
+      <div class="langsel"><button data-lang="en">English</button><button data-lang="hi">हिंदी</button></div>
+    </div>
   </div>
-  <div class="double"></div>
-  <div class="meta"><span data-t="metaL"></span><span><b id="today"></b></span></div>
+</nav>
 
-  <div class="progress"><span data-step="1" data-t="p1"></span><span data-step="2" data-t="p2"></span><span data-step="3" data-t="p3"></span></div>
-
-  <section id="step-upload">
-    <div class="intro">
-      <div>
-        <div class="kicker" data-t="k1"></div>
-        <h1 data-th="h1"></h1>
-        <p class="lede" data-t="lede"></p>
-        <ol class="promises">
-          <li><div><b data-t="pr1"></b><span data-t="pr1s"></span></div></li>
-          <li><div><b data-t="pr2"></b><span data-t="pr2s"></span></div></li>
-          <li><div><b data-t="pr3"></b><span data-t="pr3s"></span></div></li>
-        </ol>
-      </div>
-      <div>
-        <div class="tray" id="drop">
-          <div id="dropEmpty">
-            <div class="big" data-th="trayBig"></div>
-            <div class="small" data-t="traySmall"></div>
-            <div style="height:34px"></div>
-          </div>
-          <img id="preview" class="hidden" alt="">
+<!-- Landing: hero with the upload tool, then how it works, features and questions -->
+<div id="step-upload">
+  <section class="hero wrap">
+    <h1 data-t="h1"></h1>
+    <p data-t="sub"></p>
+    <div class="tool">
+      <div class="dropcard" id="drop">
+        <div id="dropEmpty">
+          <svg class="art" viewBox="0 0 150 110" aria-hidden="true">
+            <rect x="34" y="8" width="70" height="92" rx="6" fill="#fff" stroke="#d3dbe8" stroke-width="2"/>
+            <text x="44" y="34" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="20" fill="#d7373f">℞</text>
+            <rect x="44" y="44" width="46" height="5" rx="2.5" fill="#c9d5e8"/><rect x="44" y="56" width="38" height="5" rx="2.5" fill="#c9d5e8"/>
+            <rect x="44" y="68" width="42" height="5" rx="2.5" fill="#c9d5e8"/><rect x="44" y="80" width="28" height="5" rx="2.5" fill="#c9d5e8"/>
+            <g transform="translate(86 52) rotate(-18)">
+              <rect width="52" height="30" rx="6" fill="#1366d6"/>
+              <circle cx="13" cy="15" r="6" fill="#fff" opacity=".9"/><circle cx="26" cy="15" r="6" fill="#fff" opacity=".9"/><circle cx="39" cy="15" r="6" fill="#fff" opacity=".9"/>
+            </g>
+          </svg>
         </div>
-        <input type="file" id="file" accept="image/*" class="hidden">
-        <button class="btn wide" id="readBtn" disabled><span data-t="readBtn"></span><span class="arrow">→</span></button>
-        <p class="small" style="margin:10px 0 0" data-t="privacy"></p>
+        <img id="preview" class="preview hidden" alt="">
+        <div><button class="btn blue big" id="pickBtn" data-t="select"></button></div>
+        <button class="btn blue big hidden" id="readBtn" data-t="readBtn" style="margin-top:4px"></button>
+        <div class="or" id="dropHint" data-t="drag"></div>
         <div class="error" id="uploadError"></div>
+      </div>
+      <input type="file" id="file" accept="image/*" class="hidden">
+      <p class="fine" data-th="fine"></p>
+    </div>
+  </section>
+
+  <section class="stats wrap">
+    <div><b>253,973</b><span data-t="st1"></span></div>
+    <div><b>0 / 50</b><span data-t="st2"></span></div>
+    <div><b>11 / 11</b><span data-t="st3"></span></div>
+    <div><b>EN · हिं</b><span data-t="st4"></span></div>
+  </section>
+
+  <section class="band grey" id="how">
+    <div class="wrap">
+      <h2 data-t="howTitle"></h2>
+      <div class="steps">
+        <svg viewBox="0 0 420 260" aria-hidden="true" style="width:100%;max-width:440px;justify-self:center">
+          <rect x="20" y="30" width="150" height="200" rx="10" fill="#fff" stroke="#dadada" stroke-width="2"/>
+          <text x="38" y="72" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="30" fill="#d7373f">℞</text>
+          <rect x="38" y="90" width="100" height="8" rx="4" fill="#dfe6f0"/><rect x="38" y="110" width="80" height="8" rx="4" fill="#dfe6f0"/>
+          <rect x="38" y="130" width="92" height="8" rx="4" fill="#dfe6f0"/><rect x="38" y="150" width="60" height="8" rx="4" fill="#dfe6f0"/>
+          <path d="M190 130h50" stroke="#1366d6" stroke-width="4" stroke-linecap="round"/><path d="M230 118l14 12-14 12" fill="none" stroke="#1366d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="262" y="40" width="140" height="52" rx="8" fill="#fff" stroke="#dadada" stroke-width="2"/>
+          <rect x="276" y="54" width="70" height="8" rx="4" fill="#222"/><rect x="276" y="70" width="50" height="6" rx="3" fill="#bbb"/>
+          <rect x="262" y="104" width="140" height="52" rx="8" fill="#fff" stroke="#dadada" stroke-width="2"/>
+          <circle cx="282" cy="130" r="8" fill="#f5b400"/><circle cx="306" cy="130" r="8" fill="#e5e5e5"/><circle cx="330" cy="130" r="8" fill="#5a67d8"/>
+          <rect x="262" y="168" width="140" height="52" rx="8" fill="#e9f6ef" stroke="#bfe3cf" stroke-width="2"/>
+          <text x="278" y="200" font-family="Source Sans 3,sans-serif" font-weight="800" font-size="18" fill="#128052">₹ −72%</text>
+        </svg>
+        <ol><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ol>
       </div>
     </div>
   </section>
 
+  <section class="band" id="features">
+    <div class="wrap">
+      <h2 data-t="featTitle"></h2>
+      <div class="cards">
+        <div class="c"><div class="ic" style="background:#eef4fd;color:#1366d6"><svg class="i"><use href="#i-quote"/></svg></div><h3 data-t="f1"></h3><p data-t="f1s"></p></div>
+        <div class="c"><div class="ic" style="background:#fdeceb;color:#c9252d"><svg class="i"><use href="#i-alert"/></svg></div><h3 data-t="f2"></h3><p data-t="f2s"></p></div>
+        <div class="c"><div class="ic" style="background:#e9f6ef;color:#128052"><svg class="i"><use href="#i-rupee"/></svg></div><h3 data-t="f3"></h3><p data-t="f3s"></p></div>
+        <div class="c"><div class="ic" style="background:#fff6dc;color:#8a5b00"><svg class="i"><use href="#i-cal"/></svg></div><h3 data-t="f4"></h3><p data-t="f4s"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grey" id="faq">
+    <div class="wrap">
+      <h2 data-t="faqTitle"></h2>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- App: check, then results -->
+<main class="wrap hidden" id="app">
+  <div class="appbar">
+    <h1 id="appTitle"></h1>
+    <div class="crumbs"><span data-step="1" data-t="c1"></span><i>›</i><span data-step="2" data-t="c2"></span><i>›</i><span data-step="3" data-t="c3"></span></div>
+  </div>
+
   <section id="step-confirm" class="hidden">
-    <div class="kicker" data-t="k2"></div>
-    <h2 data-th="h2check"></h2>
-    <p class="lede" style="font-size:16px" data-th="checkLede"></p>
-    <div class="transcript" id="lines"></div>
-    <div class="actions">
-      <button class="textbtn" id="addLine" data-t="addLine"></button>
-      <button class="btn" id="confirmBtn"><span data-t="confirmBtn"></span><span class="arrow">→</span></button>
+    <p class="muted" data-t="checkSub" style="margin:4px 0 0"></p>
+    <div class="panel"><div class="panel-b" id="lines"></div>
+      <div class="panel-h" style="border-top:1px solid var(--line);border-bottom:0">
+        <button class="link" id="addLine" data-t="addLine"></button>
+        <button class="btn blue" id="confirmBtn" data-t="confirmBtn"></button>
+      </div>
     </div>
     <div class="error" id="confirmError"></div>
   </section>
 
   <section id="step-results" class="hidden">
     <div id="warnings"></div>
-    <div class="rxsign">℞</div>
-    <div id="meds"></div>
-    <p class="pricenote" data-t="priceNote"></p>
-
-    <hr class="rule">
-    <div class="schedhead">
-      <div><div class="kicker" data-t="kSched"></div><h2 data-th="h2sched"></h2></div>
-      <a id="icsLink" class="btn line"><span data-t="calendar"></span><span class="arrow">↓</span></a>
+    <div class="layout">
+      <div>
+        <div id="meds"></div>
+        <p class="muted" data-t="priceNote"></p>
+        <div class="panel">
+          <div class="panel-h"><h2 data-t="askTitle"></h2></div>
+          <div class="panel-b">
+            <div class="askrow"><input id="question" data-tp="askPh"><button class="btn blue" id="askBtn" data-t="askBtn"></button></div>
+            <div class="sugg" id="suggest"></div>
+            <div class="qa" id="thread"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2 data-t="notesTitle"></h2></div>
+          <div class="panel-b"><ol class="notes" id="sources"></ol></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="panel" style="margin-top:18px">
+          <div class="panel-h"><h2 data-t="sumTitle"></h2></div>
+          <div class="panel-b sum" id="summary"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2 data-t="schedTitle"></h2></div>
+          <div class="panel-b">
+            <div id="schedule"></div>
+            <a id="icsLink" class="btn outline" style="width:100%;margin-top:14px" data-t="calendar"></a>
+          </div>
+        </div>
+        <button class="btn outline" id="again" style="width:100%" data-t="again"></button>
+      </aside>
     </div>
-    <div class="organizer" id="schedule"></div>
-    <div class="legend" id="legend"></div>
-
-    <hr class="rule">
-    <div class="kicker" data-t="kAsk"></div>
-    <h2 data-th="h2ask"></h2>
-    <div class="ask">
-      <input id="question" data-tp="askPlaceholder">
-      <button class="btn" id="askBtn"><span data-t="askBtn"></span><span class="arrow">→</span></button>
-    </div>
-    <div class="tries"><span data-t="try"></span> <span id="suggest"></span></div>
-    <div class="qa" id="thread"></div>
-
-    <hr class="rule">
-    <div class="kicker" data-t="kNotes"></div>
-    <ol class="notes" id="sources"></ol>
-
-    <div style="margin-top:34px"><button class="textbtn" id="again" data-t="again"></button></div>
   </section>
+</main>
 
-  <div class="fineprint"><span data-th="disclaimer"></span><span data-t="data"></span></div>
-</div>
+<footer>
+  <div class="wrap"><span data-th="foot"></span><span data-t="data"></span></div>
+</footer>
 
-<div class="writing hidden" id="overlay">
-  <div class="card"><div class="t" id="overlayTitle"></div><div class="s" id="overlayStep"></div><div class="pen"></div></div>
-</div>
+<div class="overlay hidden" id="overlay"><div class="box"><div class="spin"></div><b id="overlayTitle"></b><span class="muted" id="overlayStep"></span></div></div>
 
 <script>
 const T = {
   en: {
-    tagline: "Your prescription, in plain words", metaL: "Not a doctor · a careful reader",
-    p1: "01 Photograph", p2: "02 Check", p3: "03 Understand",
-    k1: "For patients and the people who care for them",
-    h1: "What did the doctor <i>actually</i> write?",
-    lede: "Photograph the prescription. Dawai Dost reads it, lets you check every line, then explains each medicine, plans the doses, and finds the same medicine for less.",
-    pr1: "Every sentence names its source.", pr1s: "If a fact can't be traced to the medicine's label or record, it isn't shown.",
-    pr2: "You check the reading first.", pr2s: "Handwriting is hard. Nothing is explained until you've compared it with the paper.",
-    pr3: "हिंदी में भी।", pr3s: "Explanations and answers in Hindi or English.",
-    trayBig: "Place the prescription <i>here</i>", traySmall: "Tap to take a photo, or drop an image. Flat paper, good light.",
-    readBtn: "Read the prescription", privacy: "The photo is read once and not kept.",
-    readingT: "Reading the handwriting", readingS: ["Finding each line…", "Making out the medicine names…", "Matching them to Indian brands…"],
-    workingT: "Looking everything up", workingS: ["Collecting label information…", "Checking for doubled ingredients…", "Comparing prices…", "Writing it up…"],
-    k2: "Step two", h2check: "Is this what it <i>says</i>?",
-    checkLede: "Hold the paper next to the screen. Lines we weren't sure about are <mark style='background:var(--marker);padding:0 4px'>highlighted</mark>.",
-    written: "Written", medicine: "Medicine", morning: "Morn", afternoon: "Noon", night: "Night",
+    navHow: "How it works", navFeatures: "Features", navFaq: "Questions",
+    h1: "Prescription reader", sub: "Upload a photo of a doctor's prescription to understand each medicine, get a daily schedule, and find cheaper options with the same ingredients.",
+    select: "Select a photo", readBtn: "Read prescription", drag: "or drag and drop a photo here",
+    fine: "Your photo is read once and not stored. <b>Not medical advice</b> — Dawai Dost explains what your doctor wrote and does not replace them.",
+    st1: "Indian medicine brands", st2: "wrong matches in our test set", st3: "unsafe questions refused", st4: "Hindi and English",
+    howTitle: "How to read a prescription online",
+    how1: "Select a clear photo of the prescription, or drag it into the box above.",
+    how2: "Check what was read against the paper. Doubtful lines are highlighted for you.",
+    how3: "See what each medicine is for, how to take it, and any warnings, each with its source.",
+    how4: "Add the dose reminders to your calendar, and ask the pharmacist about cheaper brands.",
+    featTitle: "What you get from Dawai Dost",
+    f1: "Explained, with sources", f1s: "Every sentence links to the medicine record or label it came from. Nothing is guessed.",
+    f2: "Clash warnings", f2s: "Spots two medicines with the same ingredient, and interactions that a label documents.",
+    f3: "Cheaper equivalents", f3s: "Brands with the same salts and strength for less, and Jan Aushadhi availability.",
+    f4: "Dose schedule", f4s: "Morning, afternoon and night doses, with calendar reminders until the course ends.",
+    faqTitle: "Questions about the prescription reader? We have answers.",
+    faq: [
+      ["Can it read handwritten prescriptions?", "Yes, it reads handwriting and Indian shorthand such as 1-0-1, BD and SOS. Because handwriting is hard, you always check the reading against the paper before anything is explained."],
+      ["Is this medical advice?", "No. Dawai Dost explains what your doctor wrote. It won't suggest doses, changes or new medicines, and questions like that are politely refused."],
+      ["Where does the information come from?", "From a public dataset of Indian medicines, the government's Jan Aushadhi product list, and US FDA drug labels. Each statement shows its source."],
+      ["Is my photo stored?", "No. The photo is read once and then dropped; only the text of the reading is kept so you can reopen your results."],
+      ["Can I switch to a cheaper brand?", "The cheaper brands listed have the same ingredients and strength, but ask your pharmacist or doctor before switching."],
+    ],
+    c1: "Upload", c2: "Check", c3: "Results", checkTitle: "Check the reading", resultsTitle: "Your prescription, explained",
+    checkSub: "Compare each line with the paper. Highlighted fields are ones we weren't sure about.",
+    readingT: "Reading your prescription…", readingS: ["Finding each line", "Reading medicine names", "Matching to Indian brands"],
+    workingT: "Preparing your results…", workingS: ["Collecting medicine information", "Checking for clashes", "Comparing prices", "Writing explanations"],
+    written: "Written", medicine: "Medicine", morning: "Morning", afternoon: "Afternoon", night: "Night",
     sos: "Only when needed (SOS)", food: "Food", days: "Days", dose: "Each time",
-    foodNone: "—", before: "Before food", after: "After food", with: "With food",
-    remove: "Strike out", typeSalt: "Not listed — type what's on the strip…", saltPrompt: "Type the medicine and strength printed on the strip, e.g. Atorvastatin 10mg",
-    checkThis: "Please check the", fmedicine: "medicine", fname: "name", fdose: "amount", ftiming: "timing", fduration: "days", and: "and",
-    addLine: "+ Add a line we missed", addPrompt: "Medicine name as written",
-    confirmBtn: "That's right, explain it",
-    warnTitle: "Ask your doctor or pharmacist about this", noteTitle: "Worth knowing",
-    dispensed: "Dispensed as", noExplain: "We couldn't find information we can cite for this medicine, so we're not saying anything about it.",
-    about: "What it is", cheaper: "Same ingredients, for less", perUnit: "each",
-    saves: "saves", forCourse: "over the course", noCheaper: "Already among the cheapest we know of.",
-    jaTitle: "Jan Aushadhi", ja: "stocked as",
-    priceNote: "Prices come from a public dataset and are approximate. Ask the pharmacist before switching brands.",
-    kSched: "The daily routine", h2sched: "When to take <i>what</i>", calendar: "Add reminders to calendar",
-    day: "Day", sosList: "Only when needed:", until: "until day",  ongoing: "no end date written",
-    kAsk: "Questions", h2ask: "Ask about <i>these</i> medicines", askPlaceholder: "Can I take it with milk?", askBtn: "Ask", try: "Try:",
-    sugg: ["Can I drink alcohol with these?", "What side effects are common?", "Before or after food?"],
-    kNotes: "Notes & sources", again: "Read another prescription →",
-    noRx: "That doesn't look like a prescription. Try a flatter, brighter photo.",
-    disclaimer: "<b>Not medical advice.</b> Dawai Dost explains what your doctor wrote; it doesn't replace them. In an emergency call 112.",
-    data: "Indian Medicine Dataset · PMBJP · openFDA",
+    foodNone: "Not written", before: "Before food", after: "After food", with: "With food",
+    remove: "Remove", typeSalt: "Not listed — type the name on the strip…", saltPrompt: "Type the medicine and strength printed on the strip, e.g. Atorvastatin 10mg",
+    checkThis: "Please check:", fmedicine: "medicine", fname: "name", fdose: "amount", ftiming: "timing", fduration: "days",
+    addLine: "+ Add a medicine", addPrompt: "Medicine name as written", confirmBtn: "Continue",
+    warnTitle: "Check with your doctor or pharmacist", noteTitle: "Good to know",
+    usedAs: "Written as", noExplain: "No information we can cite was found for this medicine.",
+    about: "About", cheaper: "Cheaper, same ingredients", perUnit: "each", saves: "Save", forCourse: "on this course",
+    noCheaper: "Already among the cheapest we know.", ja: "Available at Jan Aushadhi Kendras",
+    priceNote: "Prices are approximate, from a public dataset. Ask your pharmacist before switching brands.",
+    sumTitle: "Summary", sMeds: "Medicines", sDoses: "Doses a day", sWarn: "Things to check", sSave: "Possible saving",
+    schedTitle: "Daily schedule", time: "When", take: "Take", dayUnit: "days", ongoing: "ongoing", sosList: "Only when needed",
+    calendar: "Add to calendar", again: "Read another prescription",
+    askTitle: "Ask about these medicines", askPh: "e.g. Can I take this with milk?", askBtn: "Ask",
+    sugg: ["Can I drink alcohol with these?", "What are the common side effects?", "Before or after food?"],
+    notesTitle: "Sources", noRx: "This doesn't look like a prescription. Please try a clearer photo.",
+    foot: "© Dawai Dost · <b>Not medical advice.</b> In an emergency, call 112.", data: "Data: Indian Medicine Dataset · PMBJP · openFDA",
     slots: { morning: "Morning", afternoon: "Afternoon", night: "Night" },
   },
   hi: {
-    tagline: "आपका पर्चा, आसान शब्दों में", metaL: "डॉक्टर नहीं · ध्यान से पढ़ने वाला दोस्त",
-    p1: "01 फ़ोटो", p2: "02 जाँच", p3: "03 समझें",
-    k1: "मरीज़ों और उनकी देखभाल करने वालों के लिए",
-    h1: "डॉक्टर ने <i>असल में</i> क्या लिखा है?",
-    lede: "पर्चे की फ़ोटो लें। दवा दोस्त उसे पढ़ता है, आपसे हर लाइन जाँचवाता है, फिर हर दवा समझाता है, खुराक का समय बनाता है और वही दवा सस्ते में ढूँढता है।",
-    pr1: "हर वाक्य का स्रोत बताया जाता है।", pr1s: "जो बात दवा के लेबल या रिकॉर्ड से साबित न हो, वह नहीं दिखाई जाती।",
-    pr2: "पहले आप जाँचते हैं।", pr2s: "लिखावट पढ़ना मुश्किल है। काग़ज़ से मिलाए बिना कुछ नहीं समझाया जाता।",
-    pr3: "In English too.", pr3s: "समझाना और जवाब, हिंदी या अंग्रेज़ी में।",
-    trayBig: "पर्चा <i>यहाँ</i> रखें", traySmall: "फ़ोटो लेने के लिए टैप करें या तस्वीर छोड़ें। सीधा काग़ज़, अच्छी रोशनी।",
-    readBtn: "पर्चा पढ़ें", privacy: "फ़ोटो एक बार पढ़ी जाती है, रखी नहीं जाती।",
-    readingT: "लिखावट पढ़ रहे हैं", readingS: ["हर लाइन ढूँढ रहे हैं…", "दवाओं के नाम पढ़ रहे हैं…", "भारतीय ब्रांड से मिला रहे हैं…"],
-    workingT: "जानकारी जुटा रहे हैं", workingS: ["लेबल की जानकारी ले रहे हैं…", "दोहरी दवा जाँच रहे हैं…", "दाम मिला रहे हैं…", "लिख रहे हैं…"],
-    k2: "दूसरा क़दम", h2check: "क्या यही <i>लिखा है</i>?",
-    checkLede: "काग़ज़ को स्क्रीन के पास रखें। जिन पर हमें शक था, वे <mark style='background:var(--marker);padding:0 4px'>पीले</mark> हैं।",
+    navHow: "कैसे काम करता है", navFeatures: "सुविधाएँ", navFaq: "सवाल",
+    h1: "पर्चा पढ़ने वाला", sub: "डॉक्टर के पर्चे की फ़ोटो डालें और हर दवा समझें, रोज़ का समय पाएँ, और उन्हीं तत्वों वाली सस्ती दवाएँ देखें।",
+    select: "फ़ोटो चुनें", readBtn: "पर्चा पढ़ें", drag: "या फ़ोटो यहाँ खींचकर छोड़ें",
+    fine: "आपकी फ़ोटो एक बार पढ़ी जाती है और रखी नहीं जाती। <b>यह चिकित्सा सलाह नहीं है</b> — दवा दोस्त डॉक्टर के लिखे को समझाता है, उनकी जगह नहीं लेता।",
+    st1: "भारतीय दवा ब्रांड", st2: "जाँच में ग़लत मिलान", st3: "असुरक्षित सवाल मना किए", st4: "हिंदी और अंग्रेज़ी",
+    howTitle: "पर्चा ऑनलाइन कैसे पढ़ें",
+    how1: "पर्चे की साफ़ फ़ोटो चुनें, या ऊपर वाले बॉक्स में खींचकर छोड़ें।",
+    how2: "जो पढ़ा गया उसे काग़ज़ से मिलाएँ। शक वाली लाइनें पीली दिखेंगी।",
+    how3: "हर दवा किस लिए है, कैसे लेनी है और चेतावनियाँ देखें, हर बात के स्रोत के साथ।",
+    how4: "खुराक के रिमाइंडर कैलेंडर में जोड़ें, और सस्ते ब्रांड के बारे में फ़ार्मासिस्ट से पूछें।",
+    featTitle: "दवा दोस्त से आपको क्या मिलता है",
+    f1: "स्रोत के साथ समझाया", f1s: "हर वाक्य उस रिकॉर्ड या लेबल से जुड़ा है जहाँ से वह आया। कुछ भी अंदाज़ा नहीं।",
+    f2: "टकराव की चेतावनी", f2s: "एक ही तत्व वाली दो दवाएँ, और लेबल में दर्ज टकराव पकड़ता है।",
+    f3: "सस्ते विकल्प", f3s: "वही साल्ट और मात्रा वाले सस्ते ब्रांड, और जन औषधि पर उपलब्धता।",
+    f4: "खुराक का समय", f4s: "सुबह, दोपहर और रात की खुराक, कोर्स ख़त्म होने तक कैलेंडर रिमाइंडर के साथ।",
+    faqTitle: "पर्चा पढ़ने वाले के बारे में सवाल? जवाब यहाँ हैं।",
+    faq: [
+      ["क्या यह हाथ से लिखा पर्चा पढ़ सकता है?", "हाँ, यह लिखावट और 1-0-1, BD, SOS जैसे शॉर्टहैंड पढ़ता है। लिखावट मुश्किल होती है, इसलिए कुछ भी समझाने से पहले आप पढ़ाई को काग़ज़ से मिलाते हैं।"],
+      ["क्या यह चिकित्सा सलाह है?", "नहीं। दवा दोस्त डॉक्टर के लिखे को समझाता है। यह खुराक बदलने या नई दवा की सलाह नहीं देता।"],
+      ["जानकारी कहाँ से आती है?", "भारतीय दवाओं के सार्वजनिक डेटा, सरकार की जन औषधि सूची, और अमेरिकी FDA लेबल से। हर बात का स्रोत दिखाया जाता है।"],
+      ["क्या मेरी फ़ोटो रखी जाती है?", "नहीं। फ़ोटो एक बार पढ़कर हटा दी जाती है; सिर्फ़ पढ़ा गया टेक्स्ट रहता है ताकि आप नतीजे फिर खोल सकें।"],
+      ["क्या मैं सस्ता ब्रांड ले सकता हूँ?", "दिखाए गए सस्ते ब्रांड में वही तत्व और मात्रा है, पर बदलने से पहले फ़ार्मासिस्ट या डॉक्टर से पूछें।"],
+    ],
+    c1: "अपलोड", c2: "जाँच", c3: "नतीजे", checkTitle: "पढ़ाई जाँचें", resultsTitle: "आपका पर्चा, आसान भाषा में",
+    checkSub: "हर लाइन को काग़ज़ से मिलाएँ। पीले हिस्सों पर हमें शक था।",
+    readingT: "पर्चा पढ़ रहे हैं…", readingS: ["हर लाइन ढूँढ रहे हैं", "दवाओं के नाम पढ़ रहे हैं", "भारतीय ब्रांड से मिला रहे हैं"],
+    workingT: "नतीजे तैयार हो रहे हैं…", workingS: ["दवा की जानकारी जुटा रहे हैं", "टकराव जाँच रहे हैं", "दाम मिला रहे हैं", "समझाने वाली बातें लिख रहे हैं"],
     written: "लिखा है", medicine: "दवा", morning: "सुबह", afternoon: "दोपहर", night: "रात",
     sos: "सिर्फ़ ज़रूरत पर (SOS)", food: "खाना", days: "दिन", dose: "हर बार",
-    foodNone: "—", before: "खाने से पहले", after: "खाने के बाद", with: "खाने के साथ",
-    remove: "काटें", typeSalt: "सूची में नहीं — पत्ते पर लिखा नाम लिखें…", saltPrompt: "पत्ते पर छपी दवा और मात्रा लिखें, जैसे Atorvastatin 10mg",
-    checkThis: "कृपया जाँचें:", fmedicine: "दवा", fname: "नाम", fdose: "मात्रा", ftiming: "समय", fduration: "दिन", and: "और",
-    addLine: "+ छूटी हुई लाइन जोड़ें", addPrompt: "दवा का नाम जैसा लिखा है",
-    confirmBtn: "सही है, समझाइए",
-    warnTitle: "इस बारे में डॉक्टर या फ़ार्मासिस्ट से पूछें", noteTitle: "जानने लायक",
-    dispensed: "दवा", noExplain: "इस दवा के बारे में स्रोत वाली जानकारी नहीं मिली, इसलिए हम कुछ नहीं कह रहे।",
-    about: "यह क्या है", cheaper: "वही तत्व, कम दाम", perUnit: "प्रति गोली",
-    saves: "बचत", forCourse: "पूरे कोर्स में", noCheaper: "यह पहले से सबसे सस्ती में है।",
-    jaTitle: "जन औषधि", ja: "में उपलब्ध:",
+    foodNone: "नहीं लिखा", before: "खाने से पहले", after: "खाने के बाद", with: "खाने के साथ",
+    remove: "हटाएँ", typeSalt: "सूची में नहीं — पत्ते पर लिखा नाम लिखें…", saltPrompt: "पत्ते पर छपी दवा और मात्रा लिखें, जैसे Atorvastatin 10mg",
+    checkThis: "कृपया जाँचें:", fmedicine: "दवा", fname: "नाम", fdose: "मात्रा", ftiming: "समय", fduration: "दिन",
+    addLine: "+ दवा जोड़ें", addPrompt: "दवा का नाम जैसा लिखा है", confirmBtn: "आगे बढ़ें",
+    warnTitle: "डॉक्टर या फ़ार्मासिस्ट से पूछें", noteTitle: "जानने लायक",
+    usedAs: "लिखा है", noExplain: "इस दवा के लिए स्रोत वाली जानकारी नहीं मिली।",
+    about: "जानकारी", cheaper: "सस्ती, वही तत्व", perUnit: "प्रति गोली", saves: "बचत", forCourse: "इस कोर्स में",
+    noCheaper: "यह पहले से सबसे सस्ती में है।", ja: "जन औषधि केंद्र पर उपलब्ध",
     priceNote: "दाम सार्वजनिक डेटा से हैं और अनुमानित हैं। ब्रांड बदलने से पहले फ़ार्मासिस्ट से पूछें।",
-    kSched: "रोज़ का क्रम", h2sched: "कब <i>क्या</i> लेना है", calendar: "कैलेंडर में रिमाइंडर जोड़ें",
-    day: "दिन", sosList: "सिर्फ़ ज़रूरत पर:", until: "दिन तक", ongoing: "अंतिम दिन नहीं लिखा",
-    kAsk: "सवाल", h2ask: "<i>इन</i> दवाओं के बारे में पूछें", askPlaceholder: "क्या दूध के साथ ले सकते हैं?", askBtn: "पूछें", try: "जैसे:",
+    sumTitle: "सारांश", sMeds: "दवाएँ", sDoses: "रोज़ की खुराक", sWarn: "जाँचने लायक", sSave: "संभावित बचत",
+    schedTitle: "रोज़ का समय", time: "कब", take: "दवा", dayUnit: "दिन", ongoing: "चालू", sosList: "सिर्फ़ ज़रूरत पर",
+    calendar: "कैलेंडर में जोड़ें", again: "दूसरा पर्चा पढ़ें",
+    askTitle: "इन दवाओं के बारे में पूछें", askPh: "जैसे: क्या इसे दूध के साथ ले सकते हैं?", askBtn: "पूछें",
     sugg: ["क्या इनके साथ शराब पी सकते हैं?", "आम साइड इफ़ेक्ट क्या हैं?", "खाने से पहले या बाद में?"],
-    kNotes: "टिप्पणियाँ और स्रोत", again: "दूसरा पर्चा पढ़ें →",
-    noRx: "यह पर्चा नहीं लगता। सीधी और साफ़ फ़ोटो लें।",
-    disclaimer: "<b>यह चिकित्सा सलाह नहीं है।</b> दवा दोस्त डॉक्टर के लिखे को समझाता है, उनकी जगह नहीं लेता। आपात स्थिति में 112 पर कॉल करें।",
-    data: "Indian Medicine Dataset · PMBJP · openFDA",
+    notesTitle: "स्रोत", noRx: "यह पर्चा नहीं लगता। कृपया साफ़ फ़ोटो लें।",
+    foot: "© दवा दोस्त · <b>यह चिकित्सा सलाह नहीं है।</b> आपात स्थिति में 112 पर कॉल करें।", data: "डेटा: Indian Medicine Dataset · PMBJP · openFDA",
     slots: { morning: "सुबह", afternoon: "दोपहर", night: "रात" },
   },
 };
-const INKS = ["#1c2a44", "#b3392b", "#4c6b4f", "#a8741a", "#6c4675", "#2f6f77", "#7a5c3e"];
 
 const urlLang = new URLSearchParams(location.search).get("lang");
 let lang = ["en", "hi"].includes(urlLang) ? urlLang : localStorage.getItem("lang") || "en";
@@ -393,28 +463,32 @@ const t = (k) => T[lang][k] ?? k;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const title = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 const saltText = (p) => p.salts.map((s) => `${title(s.name)}${s.strength ? " " + s.strength : ""}`).join(" + ");
-const pad2 = (n) => String(n).padStart(2, "0");
+const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
 
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
   document.querySelectorAll("[data-th]").forEach((el) => (el.innerHTML = t(el.dataset.th)));
   document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
-  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
-  $("today").textContent = new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
+  document.querySelectorAll(".langsel button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  $("faqList").innerHTML = t("faq").map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
   $("suggest").innerHTML = t("sugg").map((s) => `<button>${esc(s)}</button>`).join("");
   setStep(step);
-  if (!$("step-confirm").classList.contains("hidden")) renderLines();
+  if (step === 2) renderLines();
   if (result) renderResults(result);
 }
-document.querySelectorAll(".lang button").forEach((b) =>
+document.querySelectorAll(".langsel button").forEach((b) =>
   b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem("lang", lang); applyLang(); }));
 
 function setStep(n) {
   step = n;
-  document.querySelectorAll(".progress span").forEach((s) => {
-    const k = Number(s.dataset.step); s.classList.toggle("on", k === n); s.classList.toggle("done", k < n);
-  });
+  $("step-upload").classList.toggle("hidden", n !== 1);
+  $("app").classList.toggle("hidden", n === 1);
+  $("navlinks").classList.toggle("hidden", n !== 1);
+  $("step-confirm").classList.toggle("hidden", n !== 2);
+  $("step-results").classList.toggle("hidden", n !== 3);
+  $("appTitle").textContent = n === 2 ? t("checkTitle") : t("resultsTitle");
+  document.querySelectorAll(".crumbs span").forEach((s) => s.classList.toggle("on", Number(s.dataset.step) === n));
 }
 function showOverlay(kind) {
   const steps = t(kind + "S"); let i = 0;
@@ -430,15 +504,17 @@ async function api(path, opts = {}) {
   return body;
 }
 
-// 01 Photograph
-$("drop").addEventListener("click", () => $("file").click());
+// Upload
+$("pickBtn").addEventListener("click", () => $("file").click());
 ["dragover", "dragenter"].forEach((e) => $("drop").addEventListener(e, (ev) => { ev.preventDefault(); $("drop").classList.add("over"); }));
 ["dragleave", "drop"].forEach((e) => $("drop").addEventListener(e, () => $("drop").classList.remove("over")));
 $("drop").addEventListener("drop", (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) setPhoto(ev.dataTransfer.files[0]); });
 $("file").addEventListener("change", () => $("file").files[0] && setPhoto($("file").files[0]));
 function setPhoto(f) {
   photo = f; $("preview").src = URL.createObjectURL(f);
-  $("preview").classList.remove("hidden"); $("dropEmpty").classList.add("hidden"); $("readBtn").disabled = false;
+  $("preview").classList.remove("hidden"); $("dropEmpty").classList.add("hidden");
+  $("pickBtn").classList.add("hidden"); $("readBtn").classList.remove("hidden");
+  $("dropHint").textContent = "";
 }
 $("readBtn").addEventListener("click", async () => {
   $("uploadError").textContent = ""; showOverlay("reading");
@@ -448,45 +524,36 @@ $("readBtn").addEventListener("click", async () => {
     if (out.status === "not_prescription") { $("uploadError").textContent = t("noRx"); return; }
     run = out.id;
     lines = out.lines.map((l, i) => ({ ...l, index: i, pick: l.chosen ? l.chosen.id : "" }));
-    renderLines();
-    $("step-upload").classList.add("hidden"); $("step-confirm").classList.remove("hidden");
-    setStep(2); window.scrollTo({ top: 0, behavior: "smooth" });
+    setStep(2); renderLines(); window.scrollTo({ top: 0 });
   } catch (e) { $("uploadError").textContent = e.message; }
   finally { hideOverlay(); }
 });
 
-// 02 Check
+// Check
 function renderLines() {
-  let n = 0;
   $("lines").innerHTML = lines.filter((l) => !l.removed).map((l) => {
-    n += 1;
     const r = l.record, chk = new Set(l.check || []);
-    const m = (f) => (chk.has(f) ? "marked" : "");
-    const opts = (l.candidates || []).map((c) =>
-      `<option value="${esc(c.id)}" ${c.id === l.pick ? "selected" : ""}>${esc(c.name)} — ${esc(saltText(c))}</option>`).join("");
+    const fl = (f) => (chk.has(f) ? "flag" : "");
+    const opts = (l.candidates || []).map((c) => `<option value="${esc(c.id)}" ${c.id === l.pick ? "selected" : ""}>${esc(c.name)} — ${esc(saltText(c))}</option>`).join("");
     const typed = l.saltText ? `<option value="__typed" selected>${esc(l.saltText)}</option>` : "";
-    const fields = [...chk].map((f) => t("f" + f));
-    const note = fields.length ? `${t("checkThis")} <mark>${esc(fields.join(` ${t("and")} `))}</mark>.` : "";
-    const num = (k) => `<label class="f">${esc(t(k))}<input type="number" min="0" max="4" data-k="${k}" value="${r[k]}" class="${m("timing")}"></label>`;
-    return `<div class="tline" data-i="${l.index}">
-      <div class="no">${pad2(n)}</div>
-      <div>
-        <div class="top"><div class="wrote"><small>${esc(t("written"))}</small>${esc(r.name_as_written)}</div>
-          <button class="textbtn quiet" data-act="remove">${esc(t("remove"))}</button></div>
-        <div class="grid6">
-          <label class="f span">${esc(t("medicine"))}<select data-k="pick" class="${m("medicine")} ${m("name")}">${typed}${opts}<option value="__type">${esc(t("typeSalt"))}</option></select></label>
-          ${num("morning")}${num("afternoon")}${num("night")}
-          <label class="f">${esc(t("days"))}<input type="number" min="1" data-k="duration_days" value="${r.duration_days ?? ""}" class="${m("duration")}"></label>
-          <label class="f">${esc(t("dose"))}<input data-k="dose" value="${esc(r.dose ?? "")}" class="${m("dose")}"></label>
-          <label class="f">${esc(t("food"))}<select data-k="food">${["", "before", "after", "with"].map((v) => `<option value="${v}" ${(r.food ?? "") === v ? "selected" : ""}>${esc(t(v || "foodNone"))}</option>`).join("")}</select></label>
-        </div>
-        <label class="sos"><input type="checkbox" data-k="as_needed" ${r.as_needed ? "checked" : ""}>${esc(t("sos"))}</label>
-        ${note ? `<div class="checknote">${note}</div>` : ""}
-      </div></div>`;
+    const notes = [...chk].map((f) => t("f" + f)).join(", ");
+    const num = (k) => `<label class="f">${esc(t(k))}<input type="number" min="0" max="4" data-k="${k}" value="${r[k]}" class="${fl("timing")}"></label>`;
+    return `<div class="line" data-i="${l.index}">
+      <div class="line-h"><div class="written">${esc(t("written"))}: <b>${esc(r.name_as_written)}</b></div><button class="link" data-act="remove">${esc(t("remove"))}</button></div>
+      <div class="grid">
+        <label class="f span">${esc(t("medicine"))}<select data-k="pick" class="${fl("medicine")} ${fl("name")}">${typed}${opts}<option value="__type">${esc(t("typeSalt"))}</option></select></label>
+        ${num("morning")}${num("afternoon")}${num("night")}
+        <label class="f">${esc(t("days"))}<input type="number" min="1" data-k="duration_days" value="${r.duration_days ?? ""}" class="${fl("duration")}"></label>
+        <label class="f">${esc(t("dose"))}<input data-k="dose" value="${esc(r.dose ?? "")}" class="${fl("dose")}"></label>
+        <label class="f">${esc(t("food"))}<select data-k="food">${["", "before", "after", "with"].map((v) => `<option value="${v}" ${(r.food ?? "") === v ? "selected" : ""}>${esc(t(v || "foodNone"))}</option>`).join("")}</select></label>
+      </div>
+      <label class="sos"><input type="checkbox" data-k="as_needed" ${r.as_needed ? "checked" : ""}>${esc(t("sos"))}</label>
+      ${notes ? `<div><span class="checknote">${icon("alert")}${esc(t("checkThis"))} ${esc(notes)}</span></div>` : ""}
+    </div>`;
   }).join("");
 }
 $("lines").addEventListener("change", (e) => {
-  const box = e.target.closest(".tline"); if (!box) return;
+  const box = e.target.closest(".line"); if (!box) return;
   const l = lines.find((x) => x.index === Number(box.dataset.i)); const k = e.target.dataset.k;
   if (k === "pick") {
     if (e.target.value === "__type") { const v = prompt(t("saltPrompt")); if (v && v.trim()) { l.saltText = v.trim(); l.pick = ""; } renderLines(); return; }
@@ -498,7 +565,7 @@ $("lines").addEventListener("change", (e) => {
 });
 $("lines").addEventListener("click", (e) => {
   const b = e.target.closest("[data-act=remove]"); if (!b) return;
-  lines.find((x) => x.index === Number(b.closest(".tline").dataset.i)).removed = true; renderLines();
+  lines.find((x) => x.index === Number(b.closest(".line").dataset.i)).removed = true; renderLines();
 });
 $("addLine").addEventListener("click", () => {
   const name = prompt(t("addPrompt")); if (!name || !name.trim()) return;
@@ -522,73 +589,57 @@ $("confirmBtn").addEventListener("click", async () => {
   finally { hideOverlay(); }
 });
 
-// 03 Understand
+// Results
 function cite(id) {
   let n = sourceOrder.indexOf(id);
   if (n < 0) { sourceOrder.push(id); n = sourceOrder.length - 1; }
-  return `<sup class="fn"><a href="#note-${n + 1}">${n + 1}</a></sup>`;
+  return `<sup><a href="#src-${n + 1}">[${n + 1}]</a></sup>`;
 }
 const money = (x) => (x == null ? "" : "₹" + Number(x).toFixed(Number(x) >= 100 ? 0 : 2));
 function showResults(r) {
   result = r; run = r.id;
   history.replaceState(null, "", `?run=${r.id}`);
-  renderResults(r);
-  ["step-upload", "step-confirm"].forEach((id) => $(id).classList.add("hidden"));
-  $("step-results").classList.remove("hidden");
-  setStep(3); window.scrollTo({ top: 0, behavior: "smooth" });
+  setStep(3); renderResults(r); window.scrollTo({ top: 0 });
 }
 function renderResults(r) {
   sourceOrder = [];
   const serious = r.warnings.filter((w) => w.kind !== "incomplete"), notes = r.warnings.filter((w) => w.kind === "incomplete");
-  const warn = (ws, cls, head) => ws.length ? `<div class="warn ${cls}"><div class="kicker">${esc(t(head))}</div>${ws.map((w) => `<p>${esc(w.text)}${w.source_ids.map(cite).join("")}</p>`).join("")}</div>` : "";
-  $("warnings").innerHTML = warn(serious, "", "warnTitle") + warn(notes, "soft", "noteTitle");
-
-  const ink = {};
-  r.lines.forEach((l, i) => { ink[l.chosen ? l.chosen.name : l.record.name_as_written] = INKS[i % INKS.length]; });
+  const box = (ws, cls, head) => ws.length ? `<div class="alert ${cls}"><h3>${icon("alert")}${esc(t(head))}</h3>${ws.map((w) => `<p>${esc(w.text)}${w.source_ids.map(cite).join("")}</p>`).join("")}</div>` : "";
+  $("warnings").innerHTML = box(serious, "", "warnTitle") + box(notes, "soft", "noteTitle");
 
   $("meds").innerHTML = r.lines.map((l, i) => {
     const p = l.chosen, rec = l.record, ex = r.explanations[i] || [], alts = r.alternatives[i] || [], ja = r.jan_aushadhi[i];
-    const name = p ? p.name : rec.name_as_written;
-    const dosing = rec.as_needed ? `<div class="dosing sos"><div><b>SOS</b><small>${esc(t("sos"))}</small></div></div>`
-      : `<div class="dosing">${["morning", "afternoon", "night"].map((k) => `<div class="${rec[k] ? "" : "zero"}"><b>${rec[k]}</b><small>${esc(t(k))}</small></div>`).join("")}</div>`;
-    const dir = [rec.dose, rec.food && t(rec.food), rec.duration_days && `${rec.duration_days} ${t("days").toLowerCase()}`].filter(Boolean).join(" · ");
-    const facts = ex.length ? `<div class="facts">${ex.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join("")}</div>` : `<p class="small" style="margin:0">${esc(t("noExplain"))}</p>`;
+    const dose = rec.as_needed ? `<div class="dose sos"><div><b>SOS</b><small>${esc(t("sos"))}</small></div></div>`
+      : `<div class="dose">${["morning", "afternoon", "night"].map((k) => `<div class="${rec[k] ? "" : "zero"}"><b>${rec[k]}</b><small>${esc(t(k))}</small></div>`).join("")}</div>`;
+    const chips = [rec.dose, rec.food && t(rec.food), rec.duration_days && `${rec.duration_days} ${t("dayUnit")}`].filter(Boolean).map((c) => `<span class="chip">${esc(c)}</span>`).join("");
+    const facts = ex.length ? `<div class="facts">${ex.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join("")}</div>` : `<p class="muted" style="margin:0">${esc(t("noExplain"))}</p>`;
     let side = "";
     if (p) {
-      const rows = alts.map((a) => `<div class="row"><span class="name">${esc(a.product.name)}</span><span class="dots"></span><span class="price">${money(a.product.price / a.product.units)}</span></div>
-        <span class="save">${a.saving_for_course ? `${esc(t("saves"))} ${money(a.saving_for_course)} ${esc(t("forCourse"))}` : `${esc(t("saves"))} ${money(a.saving_per_unit)} ${esc(t("perUnit"))}`}</span>`).join("");
-      const current = p.price && p.units ? `<div class="row current"><span class="name">${esc(p.name)}</span><span class="dots"></span><span class="price">${money(p.price / p.units)}</span></div>` : "";
-      side = `<div><p class="sec">${esc(t("cheaper"))} <span style="text-transform:none;letter-spacing:0">(${esc(t("perUnit"))})</span></p>
-        <div class="ledger">${current}${rows || `<p class="small">${esc(t("noCheaper"))}</p>`}</div>
-        ${ja ? `<div class="stamp"><b>${esc(t("jaTitle"))}</b>${esc(t("ja"))} ${esc(ja.name)} · #${esc(ja.drug_code)}</div>` : ""}</div>`;
+      const rows = alts.map((a) => `<div class="alt"><span>${esc(a.product.name)}</span><span class="p">${money(a.product.price / a.product.units)} ${esc(t("perUnit"))}
+        <span class="save">${a.saving_for_course ? `${esc(t("saves"))} ${money(a.saving_for_course)} ${esc(t("forCourse"))}` : `${esc(t("saves"))} ${money(a.saving_per_unit)} ${esc(t("perUnit"))}`}</span></span></div>`).join("");
+      side = `<div><p class="sec">${esc(t("cheaper"))}</p>
+        ${p.price && p.units ? `<div class="muted" style="font-size:14px">${esc(p.name)}: ${money(p.price / p.units)} ${esc(t("perUnit"))}</div>` : ""}
+        ${rows || `<p class="muted">${esc(t("noCheaper"))}</p>`}
+        ${ja ? `<div class="ja"><b>${esc(t("ja"))}</b>${esc(ja.name)} · #${esc(ja.drug_code)}</div>` : ""}</div>`;
     }
-    return `<article class="label">
-      <div class="label-top"><span><span style="color:${ink[name]}">●</span>&nbsp; Rx ${pad2(i + 1)}</span><span>${esc(t("written"))}: “${esc(rec.name_as_written)}”</span></div>
-      <div class="label-main"><div><h3>${esc(name)}</h3>${p ? `<div class="salts">${esc(saltText(p))}</div>` : ""}${dir ? `<div class="dir">${esc(dir)}</div>` : ""}</div>${dosing}</div>
-      <div class="label-body"><div><p class="sec">${esc(t("about"))}</p>${facts}</div>${side}</div>
-    </article>`;
+    return `<div class="panel">
+      <div class="med-h"><div><h3>${esc(p ? p.name : rec.name_as_written)}</h3>${p ? `<div class="salts">${esc(saltText(p))}</div>` : ""}
+        <div class="as">${esc(t("usedAs"))}: “${esc(rec.name_as_written)}”</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div>${dose}</div>
+      <div class="med-b"><div><p class="sec">${esc(t("about"))}</p>${facts}</div>${side}</div>
+    </div>`;
   }).join("");
 
-  // pill organizer: one row per time of day, one column per day of the course
-  const items = r.schedule;
-  const longest = Math.max(1, ...items.map((s) => s.days || 7));
-  const cols = Math.min(longest, 14);
-  const slots = ["morning", "afternoon", "night"].filter((k) => items.some((s) => s.slot === k));
-  const head = `<tr><th></th>${Array.from({ length: cols }, (_, d) => `<th>${d === 0 ? esc(t("day")) + " " : ""}${d + 1}</th>`).join("")}${longest > cols ? "<th>…</th>" : ""}</tr>`;
-  const body = slots.map((k) => {
-    const mine = items.filter((s) => s.slot === k);
-    const at = mine[0].at.slice(0, 5);
-    const cells = Array.from({ length: cols }, (_, d) => `<td><div class="cell">${mine.filter((s) => !s.days || d < s.days)
-      .map((s) => `<span class="dot" title="${esc(s.medicine)}" style="background:${ink[s.medicine] || "#1c2a44"}"></span>`).join("")}</div></td>`).join("");
-    return `<tr><th><b>${esc(t("slots")[k])}</b><span>${esc(at)}</span></th>${cells}${longest > cols ? "<td></td>" : ""}</tr>`;
-  }).join("");
-  $("schedule").innerHTML = slots.length ? `<table><colgroup><col class="slotcol"></colgroup><thead>${head}</thead><tbody>${body}</tbody></table>` : "";
-  const meds = [...new Set(items.map((s) => s.medicine))];
-  $("legend").innerHTML = meds.map((m) => {
-    const s = items.find((x) => x.medicine === m);
-    const when = items.filter((x) => x.medicine === m).map((x) => t("slots")[x.slot]).join(", ");
-    return `<span><span class="dot" style="background:${ink[m] || "#1c2a44"}"></span>${esc(m)} <small>${esc(when)}${s.food ? " · " + esc(t(s.food)) : ""} · ${s.days ? `${esc(t("until"))} ${s.days}` : esc(t("ongoing"))}</small></span>`;
-  }).join("") + (r.as_needed.length ? `<span><b style="font-weight:500;color:var(--stamp)">${esc(t("sosList"))}</b>&nbsp;${r.as_needed.map(esc).join(", ")}</span>` : "");
+  const saving = r.alternatives.reduce((s, a) => s + (a[0]?.saving_for_course || 0), 0);
+  $("summary").innerHTML = [[t("sMeds"), r.lines.length, ""], [t("sDoses"), r.schedule.length, ""],
+    [t("sWarn"), serious.length, ""], [t("sSave"), saving ? money(saving) : "—", "green"]]
+    .map(([k, v, c]) => `<div><div class="k">${esc(k)}</div><div class="v ${c}">${esc(v)}</div></div>`).join("");
+
+  const order = ["morning", "afternoon", "night"];
+  const rows = order.flatMap((slot) => r.schedule.filter((s) => s.slot === slot)).map((s) => `<tr>
+    <td class="when">${esc(t("slots")[s.slot])}<span>${esc(s.at.slice(0, 5))}</span></td>
+    <td>${esc(s.medicine)}${s.amount ? ", " + esc(s.amount) : ""}<div class="muted" style="font-size:13.5px">${s.food ? esc(t(s.food)) + " · " : ""}${s.days ? esc(s.days) + " " + esc(t("dayUnit")) : esc(t("ongoing"))}</div></td></tr>`).join("");
+  $("schedule").innerHTML = (rows ? `<table class="sched"><thead><tr><th>${esc(t("time"))}</th><th>${esc(t("take"))}</th></tr></thead><tbody>${rows}</tbody></table>` : "")
+    + (r.as_needed.length ? `<p style="margin:12px 0 0;font-size:15px"><b>${esc(t("sosList"))}:</b> ${r.as_needed.map(esc).join(", ")}</p>` : "");
   $("icsLink").href = `/api/runs/${r.id}/calendar.ics`;
   renderSources();
 }
@@ -596,13 +647,13 @@ function renderSources() {
   const S = result.sources;
   $("sources").innerHTML = sourceOrder.map((id, n) => {
     const s = S[id]; if (!s) return "";
-    return `<li id="note-${n + 1}"><b>${esc(s.title)}.</b> ${esc(s.text.slice(0, 220))}${s.text.length > 220 ? "…" : ""}${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Source ↗</a>` : ""}</li>`;
+    return `<li id="src-${n + 1}"><b>${esc(s.title)}.</b> ${esc(s.text.slice(0, 200))}${s.text.length > 200 ? "…" : ""}${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}</li>`;
   }).join("");
 }
 async function ask(q) {
   q = q.trim(); if (!q) return;
   $("question").value = "";
-  $("thread").insertAdjacentHTML("afterbegin", `<div class="q">${esc(q)}</div><div class="a" id="pending"><span class="small">…</span></div>`);
+  $("thread").insertAdjacentHTML("afterbegin", `<div class="q">${esc(q)}</div><div class="a" id="pending"><span class="muted">…</span></div>`);
   $("askBtn").disabled = true;
   try {
     const out = await api(`/api/runs/${run}/ask`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
