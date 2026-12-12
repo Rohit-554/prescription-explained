@@ -1,0 +1,50 @@
+{"written": "Dolo 650", "expected": "paracetamol:650mg"}
+{"written": "Dolo 65O", "expected": "paracetamol:650mg", "note": "O read for 0"}
+{"written": "Tab. Dolo-650", "expected": "paracetamol:650mg"}
+{"written": "Crocin Advance", "expected": "paracetamol:500mg"}
+{"written": "Calpol 500", "expected": "paracetamol:500mg"}
+{"written": "Pan 40", "expected": "pantoprazole:40mg"}
+{"written": "Pan-D", "expected": "domperidone:30mg+pantoprazole:40mg"}
+{"written": "Pantop 40", "expected": "pantoprazole:40mg"}
+{"written": "Razo 20", "expected": "rabeprazole:20mg"}
+{"written": "Rablet D", "expected": "domperidone:30mg+rabeprazole:20mg"}
+{"written": "Cap Omez 20", "expected": "omeprazole:20mg"}
+{"written": "Azithral 500", "expected": "azithromycin:500mg"}
+{"written": "Azee 500", "expected": "azithromycin:500mg"}
+{"written": "Augmentin 625 Duo", "expected": "amoxicillin:500mg+clavulanic acid:125mg"}
+{"written": "Agmentin 625", "expected": "amoxicillin:500mg+clavulanic acid:125mg", "note": "misspelt"}
+{"written": "Mox 500", "expected": "amoxicillin:500mg"}
+{"written": "Taxim-O 200", "expected": "cefixime:200mg"}
+{"written": "Zifi 200", "expected": "cefixime:200mg"}
+{"written": "Ciplox 500", "expected": "ciprofloxacin:500mg"}
+{"written": "Norflox TZ", "expected": "norfloxacin:400mg+tinidazole:600mg"}
+{"written": "Metrogyl 400", "expected": "metronidazole:400mg"}
+{"written": "Allegra 120", "expected": "fexofenadine:120mg"}
+{"written": "Levocet 5", "expected": "levocetirizine:5mg"}
+{"written": "Montair 10", "expected": "montelukast:10mg"}
+{"written": "Telma 40", "expected": "telmisartan:40mg"}
+{"written": "Telma H", "expected": "hydrochlorothiazide:12.5mg+telmisartan:40mg"}
+{"written": "Amlokind 5", "expected": "amlodipine:5mg"}
+{"written": "Ecosprin 75", "expected": "aspirin:75mg"}
+{"written": "Thyronorm 50", "expected": "thyroxine:50mcg"}
+{"written": "Glycomet 500", "expected": "metformin:500mg"}
+{"written": "Janumet 50/500", "expected": "metformin:500mg+sitagliptin:50mg"}
+{"written": "Rosuvas 10", "expected": "rosuvastatin:10mg"}
+{"written": "Ondem 4", "expected": "ondansetron:4mg"}
+{"written": "Emeset 4", "expected": "ondansetron:4mg"}
+{"written": "Meftal Spas", "expected": "dicyclomine:10mg+mefenamic acid:250mg"}
+{"written": "Combiflam", "expected": "ibuprofen:400mg+paracetamol:325mg"}
+{"written": "Zerodol SP", "expected": "aceclofenac:100mg+paracetamol:325mg+serratiopeptidase:15mg"}
+{"written": "Paracetamol 500", "expected": "paracetamol:500mg", "note": "generic name"}
+{"written": "Tab Amoxicillin 500", "expected": "amoxicillin:500mg", "note": "generic name"}
+{"written": "Cefixime 200mg", "expected": "cefixime:200mg", "note": "generic name"}
+{"written": "Shelcal 500", "expected": null, "note": "brand missing from the dataset, must ask"}
+{"written": "Liv 52", "expected": null, "note": "herbal, not in the dataset, must ask"}
+{"written": "Xyzzol 50", "expected": null, "note": "not a medicine, must ask"}
+{"written": "Glycomet GP 1", "expected": "glimepiride:1mg+metformin:500mg"}
+{"written": "Tab Combiflam", "expected": "ibuprofen:400mg+paracetamol:325mg", "note": "form written"}
+{"written": "Tab Meftal Spas", "expected": "dicyclomine:10mg+mefenamic acid:250mg", "note": "form written"}
+{"written": "Tab Levocet 5", "expected": "levocetirizine:5mg", "note": "form written"}
+{"written": "Syp Calpol 250", "expected": "paracetamol:250mg/5ml", "note": "syrup"}
+{"written": "Tab Zerodol-SP", "expected": "aceclofenac:100mg+paracetamol:325mg+serratiopeptidase:15mg", "note": "form written"}
+{"written": "Ecosprin AV 75", "expected": "aspirin:75mg+atorvastatin:10mg", "note": "not plain Ecosprin"}
