@@ -1,0 +1,213 @@
+{
+  "p01": {
+    "style": "printed",
+    "medicines": [
+      {
+        "salts": "paracetamol:650mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 1,
+        "days": 5,
+        "food": "after"
+      },
+      {
+        "salts": "omeprazole:20mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": 7,
+        "food": "before"
+      },
+      {
+        "salts": "fexofenadine:120mg",
+        "morning": 0,
+        "afternoon": 0,
+        "night": 1,
+        "days": 5,
+        "food": null
+      }
+    ]
+  },
+  "p02": {
+    "style": "printed",
+    "medicines": [
+      {
+        "salts": "amoxicillin:500mg+clavulanic acid:125mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 1,
+        "days": 5,
+        "food": "after"
+      },
+      {
+        "salts": "pantoprazole:40mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": 5,
+        "food": "before"
+      },
+      {
+        "salts": "ibuprofen:400mg+paracetamol:325mg",
+        "as_needed": true,
+        "days": null,
+        "food": null
+      }
+    ]
+  },
+  "p03": {
+    "style": "printed",
+    "medicines": [
+      {
+        "salts": "telmisartan:40mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": null,
+        "food": null
+      },
+      {
+        "salts": "metformin:500mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 1,
+        "days": 30,
+        "food": "after"
+      },
+      {
+        "salts": "aspirin:75mg",
+        "morning": 0,
+        "afternoon": 1,
+        "night": 0,
+        "days": 30,
+        "food": "after"
+      },
+      {
+        "salts": "rosuvastatin:10mg",
+        "morning": 0,
+        "afternoon": 0,
+        "night": 1,
+        "days": 30,
+        "food": null
+      }
+    ]
+  },
+  "p04": {
+    "style": "printed",
+    "medicines": [
+      {
+        "salts": "paracetamol:250mg/5ml",
+        "morning": 1,
+        "afternoon": 1,
+        "night": 1,
+        "days": 3,
+        "food": null,
+        "dose": "5 ml"
+      },
+      {
+        "salts": "ondansetron:4mg",
+        "as_needed": true,
+        "days": null,
+        "food": null
+      }
+    ]
+  },
+  "h01": {
+    "style": "handwritten",
+    "medicines": [
+      {
+        "salts": "paracetamol:650mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 1,
+        "days": 5,
+        "food": null
+      },
+      {
+        "salts": "azithromycin:500mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": 3,
+        "food": null
+      },
+      {
+        "salts": "levocetirizine:5mg",
+        "morning": 0,
+        "afternoon": 0,
+        "night": 1,
+        "days": 5,
+        "food": null
+      }
+    ]
+  },
+  "h02": {
+    "style": "handwritten",
+    "medicines": [
+      {
+        "salts": "domperidone:30mg+pantoprazole:40mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": 10,
+        "food": "before"
+      },
+      {
+        "salts": "dicyclomine:10mg+mefenamic acid:250mg",
+        "as_needed": true,
+        "days": null,
+        "food": null
+      }
+    ]
+  },
+  "h03": {
+    "style": "handwritten",
+    "medicines": [
+      {
+        "salts": "cefixime:200mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 1,
+        "days": 7,
+        "food": "after"
+      },
+      {
+        "salts": "metronidazole:400mg",
+        "morning": 1,
+        "afternoon": 1,
+        "night": 1,
+        "days": 5,
+        "food": "after"
+      },
+      {
+        "salts": "rabeprazole:20mg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": 7,
+        "food": "before"
+      }
+    ]
+  },
+  "h04": {
+    "style": "handwritten",
+    "medicines": [
+      {
+        "salts": "thyroxine:50mcg",
+        "morning": 1,
+        "afternoon": 0,
+        "night": 0,
+        "days": null,
+        "food": "before"
+      },
+      {
+        "salts": "montelukast:10mg",
+        "morning": 0,
+        "afternoon": 0,
+        "night": 1,
+        "days": 14,
+        "food": null
+      }
+    ]
+  }
+}
