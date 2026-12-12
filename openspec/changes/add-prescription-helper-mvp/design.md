@@ -1,0 +1,61 @@
+## Context
+
+A new project. The user is a patient or family member with a phone photo of a prescription. Everything must be free to run: free LLM tiers, open datasets and local embeddings. The app must be safe by construction, because a wrong medicine explanation can cause harm.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Correctly read most printed prescriptions and many handwritten ones, and say clearly when it cannot.
+- Ground every medical statement in a cited source.
+- Show real savings from generics.
+- Be measurable: accuracy numbers come from an evaluation set, not from impressions.
+
+**Non-Goals:**
+- Diagnosis, dose recommendations, or advice to start, stop or change a medicine.
+- Ordering medicines, pharmacy integrations or user accounts.
+- Push notifications. Reminders are a calendar file the user imports.
+- Languages other than Hindi and English in the MVP.
+
+## Decisions
+
+**LangGraph for the pipeline.** The flow has branches and a pause for the user, which a plain chain cannot express cleanly:
+
+```
+read_image → validate → match_medicines ──(low confidence)──▶ ask_user (interrupt) ─┐
+                              │                                                     │
+                              ▼◀────────────────────────────────────────────────────┘
+                        fetch_label_facts → safety_checks → find_generics → build_schedule → explain
+```
+
+State is a Pydantic model. A SQLite checkpointer lets a run pause at `ask_user` and resume after the user confirms or corrects a field. Alternative considered: a single large prompt that does everything. Rejected because it cannot be tested step by step, and it hides where errors come from.
+
+**Vision LLM with structured output for reading.** Gemini (free tier, vision) reads the image straight into a `Prescription` schema via LangChain's `with_structured_output`. A Groq vision model is the backup, using the same failover idea as voice-agent. Each field carries a confidence; anything below a threshold goes to the user instead of being guessed. Alternative considered: OCR then text parsing. Rejected because OCR fails badly on Indian handwriting, while vision models read context (for example, "1-0-1" means morning and night).
+
+**Hybrid retrieval for matching.** Brand names on prescriptions are misspelled, abbreviated ("Pcm", "Augmentin 625") or partly illegible. Three signals are combined with reciprocal rank fusion:
+1. fuzzy string match on brand names (rapidfuzz),
+2. keyword search with SQLite FTS5,
+3. vector search with fastembed (`bge-small`, local) stored in sqlite-vec.
+Strength and dosage form are then used to filter. Everything lives in one SQLite file, so there is no server to run. Alternatives considered: Chroma, and Neon pgvector. Rejected for the MVP because a single file is simpler, and the data is small enough.
+
+**Data sources.**
+- Brand to salt and price: Indian Medicine Dataset (MIT licence, about 254,000 brands).
+- Generics: Jan Aushadhi product list (government PDF, about 2,100 products), parsed once with pdfplumber.
+- Label facts: openFDA drug labels (free, no key), looked up by salt and cached in SQLite. These are US labels; the salt chemistry is the same, but the UI says the source is a US label.
+
+**Cite-or-refuse guard in code.** Every explanation, warning and answer is a structured `Claim(text, source_id)`. Before anything is shown, the guard checks that each `source_id` is one of the documents actually retrieved for this run and that the claim text is supported by that document (an LLM judge for the support check). Unsupported claims are dropped; if nothing remains, the answer is a fixed refusal pointing to the doctor or pharmacist. Follow-up questions about diagnosis, dose changes or stopping medicines are classified and refused before any generation.
+
+**Explanations in Hindi or English.** The LLM writes from the cited facts in the chosen language, at a reading level suited to an elderly parent. Medicine names stay as printed, so they match the strip.
+
+**Schedule from data, not from the LLM.** The schedule is computed in plain Python from the structured dose, timing and duration, then exported as an `.ics` file. The LLM never invents times.
+
+**Langfuse for tracing and evals.** The LangChain callback handler traces every node, with model, tokens, cost and latency. If no Langfuse keys are set, tracing is off and the app still works.
+
+**Evaluation set.** About 25 prescriptions with ground-truth JSON: printed ones generated from templates, and handwritten ones written by hand and photographed. Scores: per-field extraction accuracy, salt-match accuracy, citation validity (must be 100%), and refusal correctness on a set of unsafe questions. CI runs the offline parts (matching, schedule, guard) on every push; the full LLM evaluation runs on demand.
+
+## Risks / Trade-offs
+
+- [Handwriting the model cannot read] → Confidence threshold plus the user confirmation step; the evaluation set reports handwritten accuracy separately.
+- [A wrong salt match leads to a wrong explanation] → The matched salt and strength are always shown next to the printed name, so the user can compare with the strip, and low-confidence matches require confirmation.
+- [openFDA labels are US labels] → Shown as the source; only general facts (what the salt is for, common warnings) are used, never dosing.
+- [Dataset prices go out of date] → Prices are labelled with the dataset date, and savings are described as approximate.
+- [Free-tier limits] → Gemini first, Groq backup, and results cached per image hash.

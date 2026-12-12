@@ -1,0 +1,49 @@
+## 1. Project setup
+
+- [ ] 1.1 Set up the uv project, ruff, pytest, CI, `.env.example` and settings loading
+- [ ] 1.2 Define the Pydantic models: `MedicineRecord`, `Prescription`, `Match`, `Claim`, `Schedule`, `Alternative`
+
+## 2. Data
+
+- [ ] 2.1 Script to download the Indian Medicine Dataset and load brands, salts, strengths and prices into SQLite
+- [ ] 2.2 Script to parse the Jan Aushadhi product list PDF into the same database, with salts normalized to match
+- [ ] 2.3 Build the FTS5 index and fastembed vectors in sqlite-vec
+- [ ] 2.4 openFDA label lookup by salt, cached in SQLite
+
+## 3. Matching
+
+- [ ] 3.1 Fuzzy, keyword and vector retrieval combined with reciprocal rank fusion, filtered by strength and form
+- [ ] 3.2 Matching tests with misspellings, abbreviations and combination medicines
+
+## 4. Reading prescriptions
+
+- [ ] 4.1 Vision LLM to `Prescription` structured output, Gemini first with Groq backup
+- [ ] 4.2 Confidence threshold and the confirmation step
+
+## 5. Graph
+
+- [ ] 5.1 LangGraph with SQLite checkpointer: read, validate, match, ask user (interrupt), label facts, safety checks, generics, schedule, explain
+- [ ] 5.2 Langfuse callback, off when keys are missing
+
+## 6. Safety
+
+- [ ] 6.1 Cite-or-refuse guard with a support check
+- [ ] 6.2 Out-of-scope question classifier and fixed refusals
+- [ ] 6.3 Duplicate ingredient and documented interaction checks
+
+## 7. Outputs
+
+- [ ] 7.1 Schedule computed in Python and exported as `.ics`
+- [ ] 7.2 Generic alternatives with prices and savings
+- [ ] 7.3 Explanations and follow-up answers in Hindi or English
+
+## 8. App
+
+- [ ] 8.1 FastAPI endpoints: upload, confirm, results, ask, calendar download
+- [ ] 8.2 Single-page UI: upload, confirm fields, medicine cards, schedule, alternatives, questions, disclaimer
+
+## 9. Evaluation and docs
+
+- [ ] 9.1 Evaluation set: about 25 prescriptions with ground truth, and unsafe questions
+- [ ] 9.2 Evaluation script and results table; offline checks in CI
+- [ ] 9.3 README with screenshots, measured accuracy, a Langfuse trace and the safety design
