@@ -79,7 +79,8 @@ def dataset_source(conn: sqlite3.Connection, salts: list[Salt]) -> Source | None
     return Source(
         id=f"entry:{key}",
         kind="medicine-entry",
-        title=f"Indian Medicine Dataset entry for {name}",
+        # Named by ingredients: the brand it was written for is not the one the user holds.
+        title=f"Indian Medicine Dataset entry for {' + '.join(s.name.title() for s in salts)}",
         text="\n".join(p for p in parts if p),
     )
 
