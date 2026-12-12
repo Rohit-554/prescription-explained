@@ -15,6 +15,8 @@ from loguru import logger
 from dawai_dost.config import load_settings
 from dawai_dost.data.composition import (
     detect_form,
+    first_word,
+    moiety,
     moiety_key,
     names_key,
     pack_units,
@@ -36,6 +38,7 @@ CREATE TABLE products (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     name_lower TEXT NOT NULL,
+    first_word TEXT NOT NULL,
     manufacturer TEXT,
     price REAL,
     pack TEXT,
@@ -51,6 +54,15 @@ CREATE TABLE products (
 CREATE INDEX products_salts ON products(salts_key);
 CREATE INDEX products_moiety ON products(moiety_key);
 CREATE INDEX products_names ON products(names_key);
+CREATE INDEX products_first_word ON products(first_word);
+
+-- Substring search on names, tolerant of partial words.
+CREATE VIRTUAL TABLE products_fts USING fts5(
+    name_lower, content='products', content_rowid='rowid', tokenize='trigram'
+);
+
+-- Every distinct active ingredient, for prescriptions that name the salt instead of a brand.
+CREATE TABLE salts (name TEXT PRIMARY KEY);
 
 -- Description, side effects and interactions, shared by every brand with the same salts.
 CREATE TABLE salt_info (
@@ -106,16 +118,18 @@ def load_products(conn: sqlite3.Connection, path: Path) -> int:
                 complete = len(salts) < 2
             if not salts:
                 continue
+            name_lower = " ".join(r["name"].lower().split())
             try:
                 price = float(r["price"])
             except (KeyError, ValueError):
                 price = None
             conn.execute(
-                "INSERT OR REPLACE INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT OR REPLACE INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     r["id"],
                     r["name"].strip(),
-                    " ".join(r["name"].lower().split()),
+                    name_lower,
+                    first_word(name_lower),
                     r["manufacturer_name"].strip() or None,
                     price,
                     r["pack_size_label"].strip() or None,
@@ -141,7 +155,11 @@ def load_products(conn: sqlite3.Connection, path: Path) -> int:
                         r.get("drug_interactions", "").strip() or None,
                     ),
                 )
+            conn.executemany(
+                "INSERT OR IGNORE INTO salts VALUES (?)", [(moiety(s.name),) for s in salts]
+            )
             rows += 1
+    conn.execute("INSERT INTO products_fts(products_fts) VALUES ('rebuild')")
     return rows
 
 

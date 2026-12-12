@@ -52,6 +52,12 @@ def moiety(name: str) -> str:
     return MOIETY_SYNONYMS.get(m, m)
 
 
+def first_word(name_lower: str) -> str:
+    """The brand word, e.g. 'dolo' for 'dolo 650 tablet'."""
+    word = name_lower.split(" ", 1)[0]
+    return re.sub(r"[^a-z0-9]", "", word)
+
+
 def normalize_strength(raw: str | None) -> str | None:
     if not raw:
         return None
