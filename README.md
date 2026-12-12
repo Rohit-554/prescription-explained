@@ -2,14 +2,19 @@
 
 # Prescription Explained
 
-**Photograph a doctor's prescription and understand it, in Hindi or English.**
+**A RAG-based prescription explainer, built with LangChain, LangGraph and Langfuse.**
+
+Photograph a prescription and understand it: medicines explained, dose schedule, cheaper equivalents, safety warnings, every claim cited. In Hindi or English.
 
 Upload one photo. The app reads the handwriting, finds each medicine among 253,973 Indian brands, and explains what it is and how to take it. It also warns about overlapping medicines, finds cheaper brands with the same ingredients, and gives you a daily schedule for your phone's calendar. Every medical statement cites its source, and when nothing can be cited the app says so instead of guessing.
 
 [![CI](https://github.com/Rohit-554/prescription-explained/actions/workflows/ci.yml/badge.svg)](https://github.com/Rohit-554/prescription-explained/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Built with LangGraph](https://img.shields.io/badge/built%20with-LangGraph-1c3c3c.svg)](https://langchain-ai.github.io/langgraph/)
+[![LangChain](https://img.shields.io/badge/LangChain-1c3c3c.svg?logo=langchain&logoColor=white)](https://python.langchain.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1c3c3c.svg?logo=langgraph&logoColor=white)](https://langchain-ai.github.io/langgraph/)
+[![Langfuse](https://img.shields.io/badge/traced%20with-Langfuse-0a60ff.svg)](https://langfuse.com)
+[![RAG](https://img.shields.io/badge/RAG-cite%20or%20refuse-7048e8.svg)](#cite-or-refuse)
 
 ![Results: medicine cards with cited facts and cheaper brands, next to a summary and daily schedule](docs/screenshots/results.png)
 
@@ -19,6 +24,7 @@ Upload one photo. The app reads the handwriting, finds each medicine among 253,9
 
 ## Contents
 
+- [Built with](#built-with)
 - [Why this exists](#why-this-exists)
 - [Features](#features)
 - [See it in action](#see-it-in-action)
@@ -31,6 +37,18 @@ Upload one photo. The app reads the handwriting, finds each medicine among 253,9
 - [Data sources](#data-sources)
 - [Development](#development)
 - [Roadmap](#roadmap)
+
+## Built with
+
+| Concept | How it is used here |
+|---|---|
+| **LangGraph** | The pipeline is a stateful graph with a SQLite checkpointer and a human-in-the-loop `interrupt()` where the user confirms the reading |
+| **LangChain** | Chat models for Gemini and Groq, structured outputs into Pydantic schemas, and automatic fallback between providers |
+| **RAG** | Medicine facts and drug labels are retrieved per run, chunked and ranked with multilingual embeddings; answers may only cite what was retrieved |
+| **LLM-as-judge** | A second model checks every claim against the passage it cites; unsupported claims are dropped |
+| **Structured outputs** | The photo is read into a typed `Prescription`; explanations and answers are lists of `Claim(text, source_id)` |
+| **Langfuse** | Every model call in a run is traced as one session, with latency and token use |
+| **Evals** | Scripts for matching, reading and question answering, with the numbers in [Results](#results) |
 
 ## Why this exists
 

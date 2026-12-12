@@ -1,7 +1,7 @@
 [project]
 name = "prescription-explained"
 version = "0.1.0"
-description = "Photograph a prescription and understand it: each medicine explained, a dose schedule, cheaper equivalents and safety warnings, with every claim cited."
+description = "RAG-based prescription explainer built with LangChain, LangGraph and Langfuse. Photograph a prescription and understand it: medicines explained, dose schedule, cheaper equivalents, safety warnings, every claim cited."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
