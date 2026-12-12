@@ -1,4 +1,6 @@
-# Dawai Dost
+# Prescription Explained
+
+**Prescription reader and medicine explainer for India.**
 
 Photograph a doctor's prescription and understand it, in Hindi or English:
 
@@ -10,7 +12,7 @@ Photograph a doctor's prescription and understand it, in Hindi or English:
 
 Every medical statement cites the source it came from. Statements a second model cannot find in that source are dropped, and when nothing is left, the app says so instead of guessing.
 
-**Not medical advice.** Dawai Dost explains what your doctor wrote. It does not replace your doctor or pharmacist, and it refuses questions about changing doses, stopping medicines or diagnosis.
+**Not medical advice.** The app explains what your doctor wrote. It does not replace your doctor or pharmacist, and it refuses questions about changing doses, stopping medicines or diagnosis.
 
 ## How it works
 

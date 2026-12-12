@@ -52,7 +52,7 @@ def to_ics(items: list[ScheduleItem], start: date, stamp: datetime | None = None
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Dawai Dost//Medicine schedule//EN",
+        "PRODID:-//Prescription Explained//Medicine schedule//EN",
         "CALSCALE:GREGORIAN",
     ]
     for n, item in enumerate(items):

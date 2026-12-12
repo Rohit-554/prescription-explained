@@ -24,7 +24,7 @@ def photo():
 
 def test_page_is_served(tmp_path):
     r = client(tmp_path).get("/")
-    assert r.status_code == 200 and "Dawai Dost" in r.text
+    assert r.status_code == 200 and "Prescription Explained" in r.text
 
 
 def test_full_flow(tmp_path):

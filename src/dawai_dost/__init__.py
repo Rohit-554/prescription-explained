@@ -1,1 +1,1 @@
-"""Dawai Dost: understand a prescription from a photo."""
+"""Prescription Explained: understand a prescription from a photo."""

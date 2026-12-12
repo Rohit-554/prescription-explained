@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Dawai Dost: a prescription helper for India. A user photographs a doctor's prescription
+  Prescription Explained: a prescription helper for India. A user photographs a doctor's prescription
   and gets each medicine explained in plain Hindi or English, a dosage schedule, cheaper
   generic options from Jan Aushadhi, and warnings for duplicates and interactions.
   Stack: Python 3.12 with uv, LangGraph and LangChain, Pydantic structured outputs,

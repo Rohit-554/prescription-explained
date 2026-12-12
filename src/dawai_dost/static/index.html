@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prescription reader — Dawai Dost</title>
+<title>Prescription Explained — Prescription Reader &amp; Medicine Explainer</title>
+<meta name="description" content="Upload a photo of a doctor's prescription to understand each medicine, get a dose schedule, and find cheaper medicines with the same ingredients. In English and Hindi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
@@ -205,7 +206,7 @@
 
 <nav class="top">
   <div class="wrap">
-    <a class="logo" href="/"><span class="sq">℞</span>Dawai Dost</a>
+    <a class="logo" href="/"><span class="sq">℞</span>Prescription Explained</a>
     <div class="navlinks" id="navlinks">
       <a href="/#how" data-t="navHow"></a><a href="/#features" data-t="navFeatures"></a><a href="/#faq" data-t="navFaq"></a>
     </div>
@@ -361,14 +362,14 @@ const T = {
     navHow: "How it works", navFeatures: "Features", navFaq: "Questions",
     h1: "Prescription reader", sub: "Upload a photo of a doctor's prescription to understand each medicine, get a daily schedule, and find cheaper options with the same ingredients.",
     select: "Select a photo", readBtn: "Read prescription", drag: "or drag and drop a photo here",
-    fine: "Your photo is read once and not stored. <b>Not medical advice</b> — Dawai Dost explains what your doctor wrote and does not replace them.",
+    fine: "Your photo is read once and not stored. <b>Not medical advice</b> — we explain what your doctor wrote; we don't replace them.",
     st1: "Indian medicine brands", st2: "wrong matches in our test set", st3: "unsafe questions refused", st4: "Hindi and English",
     howTitle: "How to read a prescription online",
     how1: "Select a clear photo of the prescription, or drag it into the box above.",
     how2: "Check what was read against the paper. Doubtful lines are highlighted for you.",
     how3: "See what each medicine is for, how to take it, and any warnings, each with its source.",
     how4: "Add the dose reminders to your calendar, and ask the pharmacist about cheaper brands.",
-    featTitle: "What you get from Dawai Dost",
+    featTitle: "What you get from Prescription Explained",
     f1: "Explained, with sources", f1s: "Every sentence links to the medicine record or label it came from. Nothing is guessed.",
     f2: "Clash warnings", f2s: "Spots two medicines with the same ingredient, and interactions that a label documents.",
     f3: "Cheaper equivalents", f3s: "Brands with the same salts and strength for less, and Jan Aushadhi availability.",
@@ -376,7 +377,7 @@ const T = {
     faqTitle: "Questions about the prescription reader? We have answers.",
     faq: [
       ["Can it read handwritten prescriptions?", "Yes, it reads handwriting and Indian shorthand such as 1-0-1, BD and SOS. Because handwriting is hard, you always check the reading against the paper before anything is explained."],
-      ["Is this medical advice?", "No. Dawai Dost explains what your doctor wrote. It won't suggest doses, changes or new medicines, and questions like that are politely refused."],
+      ["Is this medical advice?", "No. It explains what your doctor wrote. It won't suggest doses, changes or new medicines, and questions like that are politely refused."],
       ["Where does the information come from?", "From a public dataset of Indian medicines, the government's Jan Aushadhi product list, and US FDA drug labels. Each statement shows its source."],
       ["Is my photo stored?", "No. The photo is read once and then dropped; only the text of the reading is kept so you can reopen your results."],
       ["Can I switch to a cheaper brand?", "The cheaper brands listed have the same ingredients and strength, but ask your pharmacist or doctor before switching."],
@@ -402,21 +403,21 @@ const T = {
     askTitle: "Ask about these medicines", askPh: "e.g. Can I take this with milk?", askBtn: "Ask",
     sugg: ["Can I drink alcohol with these?", "What are the common side effects?", "Before or after food?"],
     notesTitle: "Sources", noRx: "This doesn't look like a prescription. Please try a clearer photo.",
-    foot: "© Dawai Dost · <b>Not medical advice.</b> In an emergency, call 112.", data: "Data: Indian Medicine Dataset · PMBJP · openFDA",
+    foot: "© Prescription Explained · <b>Not medical advice.</b> In an emergency, call 112.", data: "Data: Indian Medicine Dataset · PMBJP · openFDA",
     slots: { morning: "Morning", afternoon: "Afternoon", night: "Night" },
   },
   hi: {
     navHow: "कैसे काम करता है", navFeatures: "सुविधाएँ", navFaq: "सवाल",
     h1: "पर्चा पढ़ने वाला", sub: "डॉक्टर के पर्चे की फ़ोटो डालें और हर दवा समझें, रोज़ का समय पाएँ, और उन्हीं तत्वों वाली सस्ती दवाएँ देखें।",
     select: "फ़ोटो चुनें", readBtn: "पर्चा पढ़ें", drag: "या फ़ोटो यहाँ खींचकर छोड़ें",
-    fine: "आपकी फ़ोटो एक बार पढ़ी जाती है और रखी नहीं जाती। <b>यह चिकित्सा सलाह नहीं है</b> — दवा दोस्त डॉक्टर के लिखे को समझाता है, उनकी जगह नहीं लेता।",
+    fine: "आपकी फ़ोटो एक बार पढ़ी जाती है और रखी नहीं जाती। <b>यह चिकित्सा सलाह नहीं है</b> — Prescription Explained डॉक्टर के लिखे को समझाता है, उनकी जगह नहीं लेता।",
     st1: "भारतीय दवा ब्रांड", st2: "जाँच में ग़लत मिलान", st3: "असुरक्षित सवाल मना किए", st4: "हिंदी और अंग्रेज़ी",
     howTitle: "पर्चा ऑनलाइन कैसे पढ़ें",
     how1: "पर्चे की साफ़ फ़ोटो चुनें, या ऊपर वाले बॉक्स में खींचकर छोड़ें।",
     how2: "जो पढ़ा गया उसे काग़ज़ से मिलाएँ। शक वाली लाइनें पीली दिखेंगी।",
     how3: "हर दवा किस लिए है, कैसे लेनी है और चेतावनियाँ देखें, हर बात के स्रोत के साथ।",
     how4: "खुराक के रिमाइंडर कैलेंडर में जोड़ें, और सस्ते ब्रांड के बारे में फ़ार्मासिस्ट से पूछें।",
-    featTitle: "दवा दोस्त से आपको क्या मिलता है",
+    featTitle: "Prescription Explained से आपको क्या मिलता है",
     f1: "स्रोत के साथ समझाया", f1s: "हर वाक्य उस रिकॉर्ड या लेबल से जुड़ा है जहाँ से वह आया। कुछ भी अंदाज़ा नहीं।",
     f2: "टकराव की चेतावनी", f2s: "एक ही तत्व वाली दो दवाएँ, और लेबल में दर्ज टकराव पकड़ता है।",
     f3: "सस्ते विकल्प", f3s: "वही साल्ट और मात्रा वाले सस्ते ब्रांड, और जन औषधि पर उपलब्धता।",
@@ -424,7 +425,7 @@ const T = {
     faqTitle: "पर्चा पढ़ने वाले के बारे में सवाल? जवाब यहाँ हैं।",
     faq: [
       ["क्या यह हाथ से लिखा पर्चा पढ़ सकता है?", "हाँ, यह लिखावट और 1-0-1, BD, SOS जैसे शॉर्टहैंड पढ़ता है। लिखावट मुश्किल होती है, इसलिए कुछ भी समझाने से पहले आप पढ़ाई को काग़ज़ से मिलाते हैं।"],
-      ["क्या यह चिकित्सा सलाह है?", "नहीं। दवा दोस्त डॉक्टर के लिखे को समझाता है। यह खुराक बदलने या नई दवा की सलाह नहीं देता।"],
+      ["क्या यह चिकित्सा सलाह है?", "नहीं। Prescription Explained डॉक्टर के लिखे को समझाता है। यह खुराक बदलने या नई दवा की सलाह नहीं देता।"],
       ["जानकारी कहाँ से आती है?", "भारतीय दवाओं के सार्वजनिक डेटा, सरकार की जन औषधि सूची, और अमेरिकी FDA लेबल से। हर बात का स्रोत दिखाया जाता है।"],
       ["क्या मेरी फ़ोटो रखी जाती है?", "नहीं। फ़ोटो एक बार पढ़कर हटा दी जाती है; सिर्फ़ पढ़ा गया टेक्स्ट रहता है ताकि आप नतीजे फिर खोल सकें।"],
       ["क्या मैं सस्ता ब्रांड ले सकता हूँ?", "दिखाए गए सस्ते ब्रांड में वही तत्व और मात्रा है, पर बदलने से पहले फ़ार्मासिस्ट या डॉक्टर से पूछें।"],
@@ -450,7 +451,7 @@ const T = {
     askTitle: "इन दवाओं के बारे में पूछें", askPh: "जैसे: क्या इसे दूध के साथ ले सकते हैं?", askBtn: "पूछें",
     sugg: ["क्या इनके साथ शराब पी सकते हैं?", "आम साइड इफ़ेक्ट क्या हैं?", "खाने से पहले या बाद में?"],
     notesTitle: "स्रोत", noRx: "यह पर्चा नहीं लगता। कृपया साफ़ फ़ोटो लें।",
-    foot: "© दवा दोस्त · <b>यह चिकित्सा सलाह नहीं है।</b> आपात स्थिति में 112 पर कॉल करें।", data: "डेटा: Indian Medicine Dataset · PMBJP · openFDA",
+    foot: "© Prescription Explained · <b>यह चिकित्सा सलाह नहीं है।</b> आपात स्थिति में 112 पर कॉल करें।", data: "डेटा: Indian Medicine Dataset · PMBJP · openFDA",
     slots: { morning: "सुबह", afternoon: "दोपहर", night: "रात" },
   },
 };
