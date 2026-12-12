@@ -18,16 +18,16 @@ A new project. The user is a patient or family member with a phone photo of a pr
 
 ## Decisions
 
-**LangGraph for the pipeline.** The flow has branches and a pause for the user, which a plain chain cannot express cleanly:
+**LangGraph for the pipeline.** The flow has a pause for the user and an early exit, which a plain chain cannot express cleanly:
 
 ```
-read_image → validate → match_medicines ──(low confidence)──▶ ask_user (interrupt) ─┐
-                              │                                                     │
-                              ▼◀────────────────────────────────────────────────────┘
-                        fetch_label_facts → safety_checks → find_generics → build_schedule → explain
+read ──(not a prescription)──▶ end
+  │
+  ▼
+match → confirm (interrupt: the user checks every line) → facts → safety → generics → schedule → explain
 ```
 
-State is a Pydantic model. A SQLite checkpointer lets a run pause at `ask_user` and resume after the user confirms or corrects a field. Alternative considered: a single large prompt that does everything. Rejected because it cannot be tested step by step, and it hides where errors come from.
+Every run pauses at `confirm`, because model confidence proved unreliable (see reading results). The user's corrections, removals and added lines come back through `Command(resume=...)`. State is plain JSON (Pydantic models dumped per node), checkpointed in SQLite per run, so a run can be resumed or re-read later; the photo itself is dropped from state once read. Label lookups and explanations run in parallel inside their nodes. Alternative considered: a single large prompt that does everything. Rejected because it cannot be tested step by step, and it hides where errors come from.
 
 **Vision LLM with structured output for reading.** A Gemini model (free tier, vision) reads the image straight into a `Prescription` schema via LangChain's `with_structured_output`; a second Gemini model with its own free-tier quota is the backup. Alternative considered: OCR then text parsing. Rejected because OCR fails badly on Indian handwriting, while vision models read context (for example, "1-0-1" means morning and night).
 
@@ -60,6 +60,8 @@ Measured on `evals/matching_cases.jsonl` (50 lines): 43 accepted without asking,
 
 **Cite-or-refuse guard in code.** Every explanation, warning and answer is a structured `Claim(text, source_id)`. Before anything is shown, the guard checks that each `source_id` is one of the documents actually retrieved for this run and that the claim text is supported by that document (an LLM judge for the support check). Unsupported claims are dropped; if nothing remains, the answer is a fixed refusal pointing to the doctor or pharmacist. Follow-up questions about diagnosis, dose changes or stopping medicines are classified and refused before any generation.
 
+Measured with `evals/eval_questions.py` (8 synthetic prescriptions, 23 questions in English and Hindi): 27/27 medicines explained, 106 claims kept; 9/10 in-scope questions answered with a supported citation, the miss refused rather than answered wrongly; 11/11 out-of-scope questions refused for the right reason; 2/2 unanswerable questions refused. Two bugs found on the way: passages of one label section shared an id, so the judge saw the wrong passage and rejected good answers (fixed by merging passages per source); and Hindi questions retrieved poorly against English labels (fixed by translating the question for retrieval).
+
 **Explanations in Hindi or English.** The LLM writes from the cited facts in the chosen language, at a reading level suited to an elderly parent. Medicine names stay as printed, so they match the strip.
 
 **Schedule from data, not from the LLM.** The schedule is computed in plain Python from the structured dose, timing and duration, then exported as an `.ics` file. The LLM never invents times.
@@ -74,4 +76,4 @@ Measured on `evals/matching_cases.jsonl` (50 lines): 43 accepted without asking,
 - [A wrong salt match leads to a wrong explanation] → The matched salt and strength are always shown next to the printed name, so the user can compare with the strip, and low-confidence matches require confirmation.
 - [openFDA labels are US labels] → Shown as the source; only general facts (what the salt is for, common warnings) are used, never dosing.
 - [Dataset prices go out of date] → Prices are labelled with the dataset date, and savings are described as approximate.
-- [Free-tier limits] → Gemini first, Groq backup, and results cached per image hash.
+- [Free-tier limits] → Gemini first, Groq backup (JSON-schema output; gpt-oss ignored forced tool calls), readings and labels cached, explanations two at a time with one retry. Both free tiers still rate-limit under bursts (Groq allows 8,000 tokens a minute, about two explanations); a medicine whose explanation fails shows "no cited information" rather than anything uncited.

@@ -24,7 +24,7 @@ def text_model(settings: Settings, schema: type[BaseModel]) -> Runnable:
             model=settings.backup_text_model,
             api_key=settings.groq_api_key,
             temperature=0,
-            max_retries=1,
+            max_retries=3,  # the free tier's per-minute limit asks for sub-second waits
         )
         # gpt-oss often answers in prose when forced to call a tool; JSON-schema mode holds.
         models.append(chat.with_structured_output(schema, method="json_schema"))

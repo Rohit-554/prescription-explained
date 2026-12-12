@@ -6,6 +6,7 @@ read -> match -> confirm (pauses for the user) -> facts -> safety -> generics ->
 
 import base64
 import sqlite3
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,8 @@ from dawai_dost.reader import PrescriptionReader
 from dawai_dost.safety import duplicate_warnings, interaction_warnings, product_source
 from dawai_dost.schedule import build_schedule
 from dawai_dost.sources import LabelClient, dataset_source
+
+EXPLAIN_RETRY_SECONDS = 5.0
 
 
 class State(TypedDict, total=False):
@@ -192,14 +195,18 @@ def build_graph(deps: Deps, checkpointer=None):
         def one(i: int) -> list[dict]:
             if not lines[i].chosen:
                 return []
-            try:
-                own = [sources[s] for s in state["line_sources"][i]]
-                return _dump(deps.writer.explain(lines[i], own, language))
-            except Exception as e:  # one failed explanation should not sink the others
-                logger.warning(f"Explanation failed for {lines[i].label}: {type(e).__name__}")
-                return []
+            own = [sources[s] for s in state["line_sources"][i]]
+            for attempt in range(2):
+                try:
+                    return _dump(deps.writer.explain(lines[i], own, language))
+                except Exception as e:  # one failed explanation should not sink the others
+                    logger.warning(f"Explanation failed for {lines[i].label}: {type(e).__name__}")
+                    if attempt == 0:
+                        time.sleep(EXPLAIN_RETRY_SECONDS)
+            return []
 
-        with ThreadPoolExecutor(4) as pool:
+        # Two at a time keeps free-tier model quotas from failing a whole prescription.
+        with ThreadPoolExecutor(2) as pool:
             return {"explanations": list(pool.map(one, range(len(lines))))}
 
     def after_read(state: State) -> str:

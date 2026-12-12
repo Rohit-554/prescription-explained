@@ -18,32 +18,32 @@
 ## 4. Reading prescriptions
 
 - [x] 4.1 Vision LLM to `Prescription` structured output, Gemini Flash Lite first with Gemini Flash backup
-- [ ] 4.2 Confirmation step: the user always checks the reading; low-confidence fields and uncertain matches are highlighted
+- [x] 4.2 Confirmation step: the user always checks the reading; low-confidence fields and uncertain matches are highlighted
 
 ## 5. Graph
 
-- [ ] 5.1 LangGraph with SQLite checkpointer: read, validate, match, ask user (interrupt), label facts, safety checks, generics, schedule, explain
-- [ ] 5.2 Langfuse callback, off when keys are missing
+- [x] 5.1 LangGraph with SQLite checkpointer: read, validate, match, ask user (interrupt), label facts, safety checks, generics, schedule, explain
+- [x] 5.2 Langfuse callback, off when keys are missing
 
 ## 6. Safety
 
-- [ ] 6.1 Cite-or-refuse guard with a support check
-- [ ] 6.2 Out-of-scope question classifier and fixed refusals
-- [ ] 6.3 Duplicate ingredient and documented interaction checks
+- [x] 6.1 Cite-or-refuse guard with a support check
+- [x] 6.2 Out-of-scope question classifier and fixed refusals
+- [x] 6.3 Duplicate ingredient and documented interaction checks
 
 ## 7. Outputs
 
 - [x] 7.1 Schedule computed in Python and exported as `.ics`
-- [ ] 7.2 Generic alternatives with prices and savings
-- [ ] 7.3 Explanations and follow-up answers in Hindi or English, with fastembed vectors over label text for retrieval
+- [x] 7.2 Generic alternatives with prices and savings
+- [x] 7.3 Explanations and follow-up answers in Hindi or English, with fastembed vectors over label text for retrieval
 
 ## 8. App
 
-- [ ] 8.1 FastAPI endpoints: upload, confirm, results, ask, calendar download
-- [ ] 8.2 Single-page UI: upload, confirm fields, medicine cards, schedule, alternatives, questions, disclaimer
+- [x] 8.1 FastAPI endpoints: upload, confirm, results, ask, calendar download
+- [x] 8.2 Single-page UI: upload, confirm fields, medicine cards, schedule, alternatives, questions, disclaimer
 
 ## 9. Evaluation and docs
 
 - [ ] 9.1 Evaluation set: about 25 prescriptions with ground truth (8 synthetic done; real handwritten photos needed), and unsafe questions
-- [ ] 9.2 Evaluation script and results table; offline checks in CI
+- [x] 9.2 Evaluation scripts (matching, reading, questions) and results tables; offline checks in CI
 - [ ] 9.3 README with screenshots, measured accuracy, a Langfuse trace and the safety design
