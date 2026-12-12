@@ -7,18 +7,18 @@
 <meta name="description" content="Upload a photo of a doctor's prescription to understand each medicine, get a dose schedule, and find cheaper medicines with the same ingredients. In English and Hindi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #222; --ink-2: #4b4b4b; --muted: #6e6e6e; --line: #e1e1e1; --band: #f8f8f8;
     --blue: #1366d6; --blue-dark: #0d54b3; --blue-50: #eef4fd;
     --brand: #d7373f; --green: #128052; --green-50: #e9f6ef; --amber-50: #fff6dc; --amber: #8a5b00; --red-50: #fdeceb;
-    --font: "Nunito", "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --head: "Baloo 2", "Nunito", system-ui, sans-serif;
+    --font: "Roboto", "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --head: "Google Sans", "Roboto", system-ui, sans-serif;
   }
-  /* Nunito has no Devanagari, and Baloo 2 is its rounded match, so Hindi uses Baloo 2 throughout. */
-  html[lang="hi"] { --font: "Baloo 2", "Nunito", system-ui, sans-serif; }
-  h1, h2, h3, .logo, .stats b, .sum .v, .dose b { font-family: var(--head); letter-spacing: 0 !important; }
+  /* Roboto has no Devanagari; Google Sans does, so Hindi uses Google Sans throughout. */
+  html[lang="hi"] { --font: "Google Sans", "Roboto", system-ui, sans-serif; }
+  h1, h2, h3, .logo, .stats b, .sum .v, .dose b, .btn, .panel-h h2, .faq summary { font-family: var(--head); letter-spacing: 0 !important; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 17px/1.55 var(--font); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
   a { color: var(--blue); text-decoration: none; }
@@ -271,7 +271,7 @@
           <rect x="262" y="104" width="140" height="52" rx="8" fill="#fff" stroke="#dadada" stroke-width="2"/>
           <circle cx="282" cy="130" r="8" fill="#f5b400"/><circle cx="306" cy="130" r="8" fill="#e5e5e5"/><circle cx="330" cy="130" r="8" fill="#5a67d8"/>
           <rect x="262" y="168" width="140" height="52" rx="8" fill="#e9f6ef" stroke="#bfe3cf" stroke-width="2"/>
-          <text x="278" y="200" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#128052">₹ −72%</text>
+          <text x="278" y="200" font-family="Google Sans,sans-serif" font-weight="800" font-size="18" fill="#128052">₹ −72%</text>
         </svg>
         <ol><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ol>
       </div>
