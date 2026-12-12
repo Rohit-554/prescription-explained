@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawai Dost: understand your prescription</title>
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5d6677; --line: #e3e6ec; --bg: #f6f7f9; --card: #fff;
+    --brand: #0f766e; --brand-soft: #e6f4f2; --warn: #b45309; --warn-soft: #fff7e6;
+    --danger: #b91c1c; --danger-soft: #fdecec; --check: #fde68a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { background: var(--brand); color: #fff; padding: 18px 20px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 2px 0 0; opacity: .9; font-size: 14px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  main { padding: 20px; }
+  .lang button { background: transparent; border: 1px solid #ffffff88; color: #fff; padding: 6px 12px;
+                 border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .lang button.on { background: #fff; color: var(--brand); }
+  .note { background: var(--warn-soft); border: 1px solid #f3d9a4; color: #6b4200; padding: 10px 14px;
+          border-radius: 10px; font-size: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  h3 { font-size: 16px; margin: 0; }
+  .muted { color: var(--muted); font-size: 14px; }
+  button.primary { background: var(--brand); color: #fff; border: 0; padding: 11px 18px; border-radius: 10px;
+                   font-size: 15px; cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  button.link { background: none; border: 0; color: var(--brand); cursor: pointer; padding: 0; font-size: 14px; }
+  .drop { border: 2px dashed #b8c2cf; border-radius: 14px; padding: 26px; text-align: center; cursor: pointer; background: #fbfcfd; }
+  .drop img { max-width: 100%; max-height: 320px; border-radius: 8px; margin-top: 12px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff8; border-top-color: #fff;
+             border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { color: var(--danger); margin-top: 10px; }
+  /* confirm */
+  .line { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .written { font-family: ui-monospace, Consolas, monospace; background: #f1f3f6; padding: 2px 8px; border-radius: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+  label.f { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
+  input, select { font: inherit; padding: 7px 9px; border: 1px solid #cfd5de; border-radius: 8px; background: #fff; }
+  .flag { outline: 3px solid var(--check); outline-offset: 1px; }
+  .flagtext { color: #8a5a00; font-size: 13px; margin-top: 6px; }
+  .pick { width: 100%; }
+  /* results */
+  .warn { border-color: #f1b4b4; background: var(--danger-soft); }
+  .warn li { margin-bottom: 6px; }
+  .med h3 small { font-weight: normal; color: var(--muted); }
+  .salts { font-size: 14px; color: var(--muted); margin: 4px 0 10px; }
+  .claims p { margin: 6px 0; }
+  sup a { text-decoration: none; color: var(--brand); font-size: 11px; font-weight: 600; margin-left: 2px; }
+  .badge { display: inline-block; background: var(--brand-soft); color: var(--brand); border-radius: 999px;
+           padding: 2px 10px; font-size: 13px; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .save { color: var(--brand); font-weight: 600; }
+  .sources li { font-size: 13px; margin-bottom: 6px; color: var(--muted); }
+  .sources li:target { background: var(--check); }
+  .answer { margin-top: 12px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Dawai Dost</h1>
+      <p data-t="tagline"></p>
+    </div>
+    <div class="lang">
+      <button data-lang="en">English</button>
+      <button data-lang="hi">हिंदी</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="note" data-t="disclaimer"></div>
+
+  <section id="step-upload" class="card">
+    <h2 data-t="uploadTitle"></h2>
+    <div class="drop" id="drop">
+      <div data-t="uploadHint"></div>
+      <img id="preview" class="hidden" alt="">
+    </div>
+    <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="readBtn" disabled data-t="readBtn"></button>
+      <span class="muted" data-t="privacy"></span>
+    </div>
+    <div class="error" id="uploadError"></div>
+  </section>
+
+  <section id="step-confirm" class="card hidden">
+    <h2 data-t="confirmTitle"></h2>
+    <p class="muted" data-t="confirmHint"></p>
+    <div id="lines"></div>
+    <button class="link" id="addLine" data-t="addLine"></button>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" id="confirmBtn" data-t="confirmBtn"></button>
+    </div>
+    <div class="error" id="confirmError"></div>
+  </section>
+
+  <section id="step-results" class="hidden">
+    <div id="warnings"></div>
+    <div id="meds"></div>
+    <div class="card">
+      <h2 data-t="scheduleTitle"></h2>
+      <div id="schedule"></div>
+      <div class="row" style="margin-top:12px">
+        <a id="icsLink" class="primary" style="text-decoration:none;display:inline-block;background:var(--brand);color:#fff;padding:10px 16px;border-radius:10px" data-t="calendar"></a>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-t="askTitle"></h2>
+      <div class="row">
+        <input id="question" style="flex:1;min-width:220px" data-tp="askPlaceholder">
+        <button class="primary" id="askBtn" data-t="askBtn"></button>
+      </div>
+      <div class="answer" id="answer"></div>
+    </div>
+    <div class="card">
+      <h2 data-t="sourcesTitle"></h2>
+      <ol class="sources" id="sources"></ol>
+    </div>
+    <button class="link" id="again" data-t="again"></button>
+  </section>
+</main>
+
+<script>
+const T = {
+  en: {
+    tagline: "Photograph a prescription and understand it.",
+    disclaimer: "Dawai Dost explains what your doctor wrote. It is not medical advice and does not replace your doctor or pharmacist. Every statement shows where it came from.",
+    uploadTitle: "1. Photo of the prescription", uploadHint: "Tap to take a photo or choose one",
+    readBtn: "Read prescription", reading: "Reading…", privacy: "The photo is not stored after reading.",
+    confirmTitle: "2. Check what we read", confirmHint: "Compare with the paper. Fix anything that is wrong. Highlighted fields need a careful look.",
+    written: "Written", medicine: "Medicine", morning: "Morning", afternoon: "Afternoon", night: "Night",
+    sos: "Only when needed (SOS)", food: "Food", days: "Days", dose: "Amount each time",
+    foodNone: "Not written", before: "Before food", after: "After food", with: "With food",
+    remove: "Remove this line", typeSalt: "Not listed: type the name on the strip…", saltPrompt: "Type the medicine and strength printed on the strip, e.g. Atorvastatin 10mg",
+    checkThis: "Please check: ", fMedicine: "which medicine", fname: "name", fdose: "amount", ftiming: "timing", fduration: "days",
+    addLine: "+ Add a medicine we missed", addPrompt: "Medicine name as written",
+    confirmBtn: "Looks right, continue", working: "Working…",
+    warnTitle: "Please check with your doctor or pharmacist",
+    usedAs: "Written as", contains: "Contains", noExplain: "We could not find cited information for this medicine.",
+    cheaper: "Cheaper options with the same ingredients", price: "Price", perUnit: "per unit", saves: "Saves about",
+    forCourse: "for this course", noCheaper: "No cheaper brand found in our data.",
+    ja: "Also available at Jan Aushadhi Kendras as", priceNote: "Prices are approximate, from a community dataset. Ask the pharmacist before switching.",
+    scheduleTitle: "Daily schedule", time: "Time", take: "Take", forDays: "For", ongoing: "ongoing", dayUnit: "days",
+    sosList: "Only when needed:", calendar: "Add reminders to my calendar",
+    askTitle: "Ask about these medicines", askPlaceholder: "e.g. Can I take this with milk?", askBtn: "Ask",
+    sourcesTitle: "Sources", again: "Read another prescription", noRx: "This does not look like a prescription. Try a clearer photo.",
+    slots: { morning: "Morning", afternoon: "Afternoon", night: "Night" },
+  },
+  hi: {
+    tagline: "पर्चे की फ़ोटो लें और उसे समझें।",
+    disclaimer: "दवा दोस्त आपके डॉक्टर के लिखे को समझाता है। यह चिकित्सा सलाह नहीं है और डॉक्टर या फ़ार्मासिस्ट की जगह नहीं लेता। हर बात के साथ उसका स्रोत दिखाया जाता है।",
+    uploadTitle: "1. पर्चे की फ़ोटो", uploadHint: "फ़ोटो लेने या चुनने के लिए टैप करें",
+    readBtn: "पर्चा पढ़ें", reading: "पढ़ रहे हैं…", privacy: "पढ़ने के बाद फ़ोटो सेव नहीं की जाती।",
+    confirmTitle: "2. जाँचें कि हमने क्या पढ़ा", confirmHint: "काग़ज़ से मिलाएँ। जो ग़लत है उसे ठीक करें। पीले हिस्से ध्यान से देखें।",
+    written: "लिखा है", medicine: "दवा", morning: "सुबह", afternoon: "दोपहर", night: "रात",
+    sos: "सिर्फ़ ज़रूरत पड़ने पर (SOS)", food: "खाना", days: "दिन", dose: "हर बार कितना",
+    foodNone: "नहीं लिखा", before: "खाने से पहले", after: "खाने के बाद", with: "खाने के साथ",
+    remove: "यह लाइन हटाएँ", typeSalt: "सूची में नहीं: पत्ते पर लिखा नाम लिखें…", saltPrompt: "पत्ते पर छपी दवा और मात्रा लिखें, जैसे Atorvastatin 10mg",
+    checkThis: "कृपया जाँचें: ", fMedicine: "कौन सी दवा", fname: "नाम", fdose: "मात्रा", ftiming: "समय", fduration: "दिन",
+    addLine: "+ छूटी हुई दवा जोड़ें", addPrompt: "दवा का नाम जैसा लिखा है",
+    confirmBtn: "सही है, आगे बढ़ें", working: "काम चल रहा है…",
+    warnTitle: "कृपया अपने डॉक्टर या फ़ार्मासिस्ट से पूछें",
+    usedAs: "लिखा है", contains: "इसमें है", noExplain: "इस दवा के लिए स्रोत वाली जानकारी नहीं मिली।",
+    cheaper: "इन्हीं तत्वों वाली सस्ती दवाएँ", price: "दाम", perUnit: "प्रति गोली", saves: "लगभग बचत",
+    forCourse: "इस कोर्स में", noCheaper: "हमारे डेटा में इससे सस्ती दवा नहीं मिली।",
+    ja: "जन औषधि केंद्र पर भी मिलती है:", priceNote: "दाम अनुमानित हैं। दवा बदलने से पहले फ़ार्मासिस्ट से पूछें।",
+    scheduleTitle: "रोज़ का समय", time: "समय", take: "दवा", forDays: "कितने दिन", ongoing: "चालू", dayUnit: "दिन",
+    sosList: "सिर्फ़ ज़रूरत पड़ने पर:", calendar: "कैलेंडर में रिमाइंडर जोड़ें",
+    askTitle: "इन दवाओं के बारे में पूछें", askPlaceholder: "जैसे: क्या इसे दूध के साथ ले सकते हैं?", askBtn: "पूछें",
+    sourcesTitle: "स्रोत", again: "दूसरा पर्चा पढ़ें", noRx: "यह पर्चा नहीं लगता। साफ़ फ़ोटो लें।",
+    slots: { morning: "सुबह", afternoon: "दोपहर", night: "रात" },
+  },
+};
+
+let lang = localStorage.getItem("lang") || "en";
+let run = null, photo = null, lines = [], sourceOrder = [];
+const $ = (id) => document.getElementById(id);
+const t = (k) => T[lang][k] ?? k;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  if (!$("step-confirm").classList.contains("hidden")) renderLines();
+}
+document.querySelectorAll(".lang button").forEach((b) =>
+  b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem("lang", lang); applyLang(); }));
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || res.statusText);
+  return body;
+}
+function busy(btn, on, label) {
+  btn.disabled = on;
+  btn.innerHTML = on ? `<span class="spinner"></span>${esc(t(label))}` : esc(t(btn.dataset.t));
+}
+
+// 1. Upload
+$("drop").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", () => {
+  photo = $("file").files[0];
+  if (!photo) return;
+  $("preview").src = URL.createObjectURL(photo);
+  $("preview").classList.remove("hidden");
+  $("readBtn").disabled = false;
+});
+$("readBtn").addEventListener("click", async () => {
+  $("uploadError").textContent = "";
+  busy($("readBtn"), true, "reading");
+  try {
+    const fd = new FormData();
+    fd.append("image", photo);
+    fd.append("language", lang);
+    const out = await api("/api/runs", { method: "POST", body: fd });
+    if (out.status === "not_prescription") { $("uploadError").textContent = t("noRx"); return; }
+    run = out.id;
+    lines = out.lines.map((l, i) => ({ ...l, index: i, pick: l.chosen ? l.chosen.id : "" }));
+    renderLines();
+    $("step-confirm").classList.remove("hidden");
+    $("step-confirm").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { $("uploadError").textContent = e.message; }
+  finally { busy($("readBtn"), false); }
+});
+
+// 2. Confirm
+function saltText(p) {
+  return p.salts.map((s) => `${s.name}${s.strength ? " " + s.strength : ""}`).join(" + ");
+}
+function renderLines() {
+  $("lines").innerHTML = lines.filter((l) => !l.removed).map((l) => {
+    const r = l.record, chk = new Set(l.check || []);
+    const flag = (f) => (chk.has(f) ? "flag" : "");
+    const opts = (l.candidates || []).map((c) =>
+      `<option value="${esc(c.id)}" ${c.id === l.pick ? "selected" : ""}>${esc(c.name)} (${esc(saltText(c))})</option>`).join("");
+    const typed = l.saltText ? `<option value="__typed" selected>${esc(l.saltText)}</option>` : "";
+    const notes = [...chk].map((f) => t("f" + f) || f).join(", ");
+    return `<div class="line" data-i="${l.index}">
+      <div class="row" style="justify-content:space-between">
+        <div>${esc(t("written"))}: <span class="written">${esc(r.name_as_written)}</span></div>
+        <button class="link" data-act="remove">${esc(t("remove"))}</button>
+      </div>
+      <label class="f" style="margin-top:10px">${esc(t("medicine"))}
+        <select class="pick ${flag("medicine")} ${flag("name")}" data-k="pick">${typed}${opts}
+          <option value="__type">${esc(t("typeSalt"))}</option></select></label>
+      <div class="grid">
+        <label class="f">${esc(t("morning"))}<input type="number" min="0" max="4" data-k="morning" value="${r.morning}" class="${flag("timing")}"></label>
+        <label class="f">${esc(t("afternoon"))}<input type="number" min="0" max="4" data-k="afternoon" value="${r.afternoon}" class="${flag("timing")}"></label>
+        <label class="f">${esc(t("night"))}<input type="number" min="0" max="4" data-k="night" value="${r.night}" class="${flag("timing")}"></label>
+        <label class="f">${esc(t("days"))}<input type="number" min="1" data-k="duration_days" value="${r.duration_days ?? ""}" class="${flag("duration")}"></label>
+        <label class="f">${esc(t("dose"))}<input data-k="dose" value="${esc(r.dose ?? "")}" class="${flag("dose")}"></label>
+        <label class="f">${esc(t("food"))}<select data-k="food">
+          ${["", "before", "after", "with"].map((v) => `<option value="${v}" ${(r.food ?? "") === v ? "selected" : ""}>${esc(t(v || "foodNone"))}</option>`).join("")}
+        </select></label>
+      </div>
+      <label class="row" style="margin-top:8px;font-size:14px"><input type="checkbox" data-k="as_needed" ${r.as_needed ? "checked" : ""}> ${esc(t("sos"))}</label>
+      ${notes ? `<div class="flagtext">${esc(t("checkThis"))}${esc(notes)}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+$("lines").addEventListener("change", (e) => {
+  const box = e.target.closest(".line"); if (!box) return;
+  const l = lines.find((x) => x.index === Number(box.dataset.i)); const k = e.target.dataset.k;
+  if (k === "pick") {
+    if (e.target.value === "__type") {
+      const v = prompt(t("saltPrompt"));
+      if (v && v.trim()) { l.saltText = v.trim(); l.pick = ""; } renderLines(); return;
+    }
+    if (e.target.value !== "__typed") { l.pick = e.target.value; l.saltText = ""; }
+  } else if (k === "as_needed") l.record.as_needed = e.target.checked;
+  else if (["morning", "afternoon", "night"].includes(k)) l.record[k] = Number(e.target.value || 0);
+  else if (k === "duration_days") l.record[k] = e.target.value ? Number(e.target.value) : null;
+  else l.record[k] = e.target.value || null;
+});
+$("lines").addEventListener("click", (e) => {
+  if (e.target.dataset.act !== "remove") return;
+  const l = lines.find((x) => x.index === Number(e.target.closest(".line").dataset.i));
+  l.removed = true; renderLines();
+});
+$("addLine").addEventListener("click", () => {
+  const name = prompt(t("addPrompt")); if (!name || !name.trim()) return;
+  lines.push({ index: lines.length, added: true, check: [], candidates: [], pick: "", saltText: name.trim(),
+    record: { name_as_written: name.trim(), morning: 0, afternoon: 0, night: 0, as_needed: false, food: null, duration_days: null, dose: null } });
+  renderLines();
+});
+$("confirmBtn").addEventListener("click", async () => {
+  $("confirmError").textContent = "";
+  const edits = lines.map((l) => {
+    const rec = { morning: l.record.morning, afternoon: l.record.afternoon, night: l.record.night,
+      as_needed: l.record.as_needed, food: l.record.food, duration_days: l.record.duration_days, dose: l.record.dose };
+    if (l.added) return l.removed ? null : { index: null, name: l.record.name_as_written, record: rec, salt_text: l.saltText };
+    return { index: l.index, remove: !!l.removed, record: rec,
+      product_id: l.saltText ? null : l.pick || null, salt_text: l.saltText || null };
+  }).filter(Boolean);
+  busy($("confirmBtn"), true, "working");
+  try {
+    const out = await api(`/api/runs/${run}/confirm`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines: edits }) });
+    renderResults(out);
+  } catch (e) { $("confirmError").textContent = e.message; }
+  finally { busy($("confirmBtn"), false); }
+});
+
+// 3. Results
+function cite(id) {
+  let n = sourceOrder.indexOf(id);
+  if (n < 0) { sourceOrder.push(id); n = sourceOrder.length - 1; }
+  return `<sup><a href="#src-${n + 1}">[${n + 1}]</a></sup>`;
+}
+function money(x) { return x == null ? "" : "₹" + Number(x).toFixed(2); }
+function renderResults(r) {
+  sourceOrder = [];
+  const S = r.sources;
+  $("warnings").innerHTML = r.warnings.length ? `<div class="card warn"><h2>${esc(t("warnTitle"))}</h2><ul>${
+    r.warnings.map((w) => `<li>${esc(w.text)}${w.source_ids.map(cite).join("")}</li>`).join("")}</ul></div>` : "";
+  $("meds").innerHTML = r.lines.map((l, i) => {
+    const p = l.chosen, ex = r.explanations[i] || [], alts = r.alternatives[i] || [], ja = r.jan_aushadhi[i];
+    const head = `<h3>${esc(p ? p.name : l.record.name_as_written)} <small>· ${esc(t("usedAs"))} “${esc(l.record.name_as_written)}”</small></h3>
+      ${p ? `<div class="salts">${esc(t("contains"))}: ${esc(saltText(p))}</div>` : ""}`;
+    const claims = ex.length ? `<div class="claims">${ex.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join("")}</div>`
+      : `<p class="muted">${esc(t("noExplain"))}</p>`;
+    let money_ = "";
+    if (p) {
+      const rows = alts.map((a) => `<tr><td>${esc(a.product.name)}<div class="muted">${esc(a.product.manufacturer ?? "")}</div></td>
+        <td>${money(a.product.price)} · ${esc(a.product.pack ?? "")}<div class="muted">${money(a.product.price / a.product.units)} ${esc(t("perUnit"))}</div></td>
+        <td class="save">${a.saving_for_course ? `${esc(t("saves"))} ${money(a.saving_for_course)} ${esc(t("forCourse"))}` : a.saving_per_unit ? `${money(a.saving_per_unit)} ${esc(t("perUnit"))}` : ""}</td></tr>`).join("");
+      money_ = `<h3 style="margin-top:14px">${esc(t("cheaper"))}</h3>
+        ${p.price && p.units ? `<div class="muted">${esc(p.name)}: ${money(p.price)} · ${money(p.price / p.units)} ${esc(t("perUnit"))}</div>` : ""}
+        ${rows ? `<table><tbody>${rows}</tbody></table>` : `<p class="muted">${esc(t("noCheaper"))}</p>`}
+        ${ja ? `<div class="badge">${esc(t("ja"))} ${esc(ja.name)} (code ${esc(ja.drug_code)})</div>` : ""}`;
+    }
+    return `<div class="card med">${head}${claims}${money_}</div>`;
+  }).join("") + `<p class="muted">${esc(t("priceNote"))}</p>`;
+  const rows = r.schedule.map((s) => `<tr><td>${esc(t("slots")[s.slot])} · ${esc(s.at.slice(0, 5))}</td>
+    <td>${esc(s.medicine)}${s.amount ? ", " + esc(s.amount) : ""}${s.food ? " · " + esc(t(s.food)) : ""}</td>
+    <td>${s.days ? esc(s.days) + " " + esc(t("dayUnit")) : esc(t("ongoing"))}</td></tr>`).join("");
+  $("schedule").innerHTML = (rows ? `<table><thead><tr><th>${esc(t("time"))}</th><th>${esc(t("take"))}</th><th>${esc(t("forDays"))}</th></tr></thead><tbody>${rows}</tbody></table>` : "")
+    + (r.as_needed.length ? `<p><b>${esc(t("sosList"))}</b> ${r.as_needed.map(esc).join(", ")}</p>` : "");
+  $("icsLink").href = `/api/runs/${r.id}/calendar.ics`;
+  renderSources(S);
+  $("step-upload").classList.add("hidden");
+  $("step-confirm").classList.add("hidden");
+  $("step-results").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  window._sources = S;
+}
+function renderSources(S) {
+  $("sources").innerHTML = sourceOrder.map((id, n) => {
+    const s = S[id]; if (!s) return "";
+    return `<li id="src-${n + 1}"><b>${esc(s.title)}</b>${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">open</a>` : ""}<br>${esc(s.text.slice(0, 280))}${s.text.length > 280 ? "…" : ""}</li>`;
+  }).join("");
+}
+$("askBtn").addEventListener("click", async () => {
+  const q = $("question").value.trim(); if (!q) return;
+  busy($("askBtn"), true, "working");
+  try {
+    const out = await api(`/api/runs/${run}/ask`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
+    Object.assign(window._sources, out.sources);
+    $("answer").innerHTML = `<p class="muted">${esc(q)}</p>` + (out.refusal ? `<p><b>${esc(out.refusal)}</b></p>`
+      : out.claims.map((c) => `<p>${esc(c.text)}${cite(c.source_id)}</p>`).join(""));
+    renderSources(window._sources);
+  } catch (e) { $("answer").textContent = e.message; }
+  finally { busy($("askBtn"), false); }
+});
+$("again").addEventListener("click", () => location.reload());
+applyLang();
+</script>
+</body>
+</html>

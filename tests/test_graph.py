@@ -37,7 +37,7 @@ READING = Prescription(
 )
 
 
-def make_graph(tmp_path, reading):
+def make_deps(tmp_path, reading):
     conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
@@ -56,7 +56,11 @@ def make_graph(tmp_path, reading):
         ),
         config={},
     )
-    return build_graph(deps, InMemorySaver())
+    return deps
+
+
+def make_graph(tmp_path, reading):
+    return build_graph(make_deps(tmp_path, reading), InMemorySaver())
 
 
 @pytest.fixture
