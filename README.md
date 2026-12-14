@@ -45,6 +45,7 @@ Upload one photo. The app reads the handwriting, finds each medicine among 253,9
 | **LangGraph** | The pipeline is a stateful graph with a SQLite checkpointer and a human-in-the-loop `interrupt()` where the user confirms the reading |
 | **LangChain** | Chat models for Gemini and Groq, structured outputs into Pydantic schemas, and automatic fallback between providers |
 | **RAG** | Medicine facts and drug labels are retrieved per run, chunked and ranked with multilingual embeddings; answers may only cite what was retrieved |
+| **Conversational RAG** | The per-medicine chat rewrites each follow-up into a standalone question from the recent turns, then retrieves only from that medicine's sources |
 | **LLM-as-judge** | A second model checks every claim against the passage it cites; unsupported claims are dropped |
 | **Structured outputs** | The photo is read into a typed `Prescription`; explanations and answers are lists of `Claim(text, source_id)` |
 | **Langfuse** | Every model call in a run is traced as one session, with latency and token use |
@@ -73,6 +74,7 @@ Prescription Explained answers those questions from real data, and it is built t
 - **Safety warnings.** Two lines that share an ingredient, interactions documented in a retrieved source, and compositions the dataset may have cut short.
 - **Cheaper medicines with the same ingredients.** Same salts, strength and form, at least 10% cheaper per unit, with the saving over this course. Implausible prices are filtered out. It also shows whether Jan Aushadhi Kendras stock the generic.
 - **A daily schedule.** Morning, afternoon and night, computed in Python and never by a model, exported as an `.ics` file with reminders.
+- **Chat with each medicine.** Open a chat on any medicine card and ask follow-ups such as "what about side effects?". Each answer is retrieved only from that medicine's sources and lists them under the reply.
 - **Ask questions.** "Can I drink alcohol with Metrogyl?" is answered from the sources, with citations. Emergencies get "call 112" first; dose changes and diagnosis get a fixed refusal.
 - **Hindi and English.** The whole interface, the explanations and the answers. Hindi questions are translated for retrieval, so they find the same sources.
 - **Your photo is not stored.** It is dropped as soon as it has been read; only the structured result is kept.
@@ -87,6 +89,10 @@ Prescription Explained answers those questions from real data, and it is built t
 **Results.** Each medicine gets its dose pattern, cited facts and cheaper brands with the same ingredients. The summary and daily schedule stay pinned alongside.
 
 ![Results with medicine cards, summary and daily schedule](docs/screenshots/results.png)
+
+**Chat with a medicine.** Follow-up questions are understood in context, every reply lists its sources, and unsafe questions are refused.
+
+![Chat about Taxim-O: cited answers, a follow-up about side effects, and a refused dose question](docs/screenshots/chat.png)
 
 **Hindi.** The whole app also works in Hindi.
 
@@ -174,6 +180,8 @@ Medical answers are only useful if they can be trusted, so the app is built to r
 3. A second model, the judge, must find the claim supported by that source's text. Unsupported claims are dropped.
 4. If nothing survives, the app says it could not find an answer in its sources.
 
+In the chat, the same rules apply to every turn. A follow-up is first rewritten into a standalone question using the medicine's name and the recent turns, so "what about side effects?" retrieves the right passages. Retrieval is limited to the sources of the medicine being discussed.
+
 Before any model runs, rule-based checks catch emergencies in English and Hindi and reply with "call 112". Questions about changing a dose, stopping or adding medicines, diagnosis, or unrelated topics get fixed refusals.
 
 ## Results
@@ -242,7 +250,7 @@ uv run python evals/eval_reading.py gemini-3.5-flash-lite
 uv run python evals/eval_questions.py
 ```
 
-CI runs lint and the 100 tests on every push.
+CI runs lint and the 102 tests on every push.
 
 ## Roadmap
 

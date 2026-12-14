@@ -47,6 +47,16 @@ def test_full_flow(tmp_path):
     answer = c.post(f"/api/runs/{run}/ask", json={"question": "What is this for?"}).json()
     assert answer["claims"] == [] and answer["refusal"]  # the fake scope model says "other"
 
+    chat = {"question": "And with food?", "line": 0, "history": [{"role": "user", "text": "Hi"}]}
+    assert c.post(f"/api/runs/{run}/ask", json=chat).status_code == 200
+    assert c.post(f"/api/runs/{run}/ask", json={**chat, "line": 5}).status_code == 400
+    assert (
+        c.post(f"/api/runs/{run}/ask", json={**chat, "language": "hi"})
+        .json()["refusal"]
+        .startswith("मैं")
+    )
+    assert c.post(f"/api/runs/{run}/ask", json={**chat, "language": "fr"}).status_code == 422
+
 
 def test_not_a_prescription(tmp_path):
     from prescription_explained.models import Prescription

@@ -8,13 +8,13 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from langgraph.types import Command
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from prescription_explained.config import load_settings
 from prescription_explained.graph import build_graph, create_deps, run_config, sqlite_checkpointer
@@ -126,8 +126,18 @@ def calendar(run_id: str) -> Response:
     )
 
 
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str
+
+
 class Question(BaseModel):
     question: str
+    line: int | None = Field(default=None, description="Chat about this medicine only")
+    history: list[Turn] = Field(default_factory=list, description="The chat so far")
+    language: Literal["en", "hi"] | None = Field(
+        default=None, description="Answer language; defaults to the run's"
+    )
 
 
 @app.post("/api/runs/{run_id}/ask")
@@ -138,9 +148,22 @@ def ask(run_id: str, body: Question) -> dict:
         raise HTTPException(400, "Ask a question")
     lines = [Line.model_validate(d) for d in v.get("lines", [])]
     sources = [Source.model_validate(s) for s in v.get("sources", {}).values()]
+    focus = None
+    if body.line is not None:
+        if not 0 <= body.line < len(lines):
+            raise HTTPException(400, "No such medicine on this prescription")
+        own = set(v.get("line_sources", [])[body.line])
+        sources = [s for s in sources if s.id in own]
+        focus = lines[body.line].label
+    history = [(t.role, t.text[:1000]) for t in body.history[-20:]]
     try:
         claims, refusal = APP["deps"].writer.answer(
-            question, lines, sources, v.get("language", "en")
+            question,
+            lines,
+            sources,
+            body.language or v.get("language", "en"),
+            history=history,
+            focus=focus,
         )
     except Exception as e:
         logger.exception("Answer failed")

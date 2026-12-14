@@ -1,6 +1,6 @@
 """Writes explanations and answers from cited sources, then keeps only supported claims."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
@@ -50,6 +50,26 @@ Prescribed medicines: {medicines}
 
 Passages:
 {sources}"""
+
+
+SCOPE = "Classify the patient's question and translate it to English."
+
+CONDENSE = """ The latest question may be a follow-up in a conversation about a medicine. In
+`english`, rewrite it as a standalone question that names what it refers to, for example the
+medicine. Classify the standalone question."""
+
+HISTORY_TURNS = 6
+
+
+def scope_context(question: str, history: Sequence[tuple[str, str]], focus: str | None) -> str:
+    """The latest question with the medicine and recent turns it may refer to."""
+    if not history and not focus:
+        return question
+    parts = [f"Medicine being discussed: {focus}"] if focus else []
+    for role, text in history[-HISTORY_TURNS:]:
+        parts.append(f"{'Patient' if role == 'user' else 'Assistant'}: {text[:400]}")
+    parts.append(f"Latest question: {question}")
+    return "\n".join(parts)
 
 
 def format_sources(sources: list[Source], limit: int = 2500) -> str:
@@ -128,13 +148,20 @@ class Writer:
         sources: list[Source],
         language: str,
         retrieve: Callable = top_passages,
+        history: Sequence[tuple[str, str]] = (),
+        focus: str | None = None,
     ) -> tuple[list[Claim], str | None]:
-        """Returns supported claims, or a fixed refusal when there are none."""
+        """Returns supported claims, or a fixed refusal when there are none.
+
+        `history` is the chat so far as (role, text) pairs, and `focus` the medicine being
+        discussed; with either, follow-ups are rewritten into standalone questions.
+        """
+        context = scope_context(question, history, focus)
         scoped = classify_question(
             question,
             lambda q: self.scope_model.invoke(
-                [SystemMessage("Classify the patient's question and translate it to English."),
-                 HumanMessage(q)],
+                [SystemMessage(SCOPE if context == question else SCOPE + CONDENSE),
+                 HumanMessage(context)],
                 config=self.config,
             ),
         )  # fmt: skip
@@ -146,11 +173,14 @@ class Writer:
         by_id = {s.id: s for s in passages}
         prompt = ANSWER.format(
             language=LANGUAGES[language],
-            medicines=", ".join(ln.label for ln in lines),
+            medicines=focus or ", ".join(ln.label for ln in lines),
             sources=format_sources(passages, limit=JUDGE_LIMIT),
         )
+        asked = question
+        if context != question and scoped.english and scoped.english != question:
+            asked = f"{question}\n\nThe question in full: {scoped.english}"
         out: Explanation = self.explain_model.invoke(
-            [SystemMessage(prompt), HumanMessage(question)], config=self.config
+            [SystemMessage(prompt), HumanMessage(asked)], config=self.config
         )
         claims = check_claims(out.claims, by_id, self.judge)
         return (claims, None) if claims else ([], refusals["unsupported"])

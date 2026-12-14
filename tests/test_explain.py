@@ -115,3 +115,39 @@ def test_retrieval_uses_the_english_translation():
     )
     w.answer("शराब?", [LINE], [ENTRY], "hi", retrieve=lambda q, s: seen.append(q) or s)
     assert seen == ["Alcohol?"]
+
+
+def test_follow_up_is_rewritten_with_the_medicine_and_history():
+    seen = {}
+
+    def scope(messages):
+        seen["context"] = messages[1].content
+        return QuestionScope(scope="about_prescription", english="Can I take Dolo 650 with milk?")
+
+    w = Writer(
+        RunnableLambda(lambda m: seen.update(asked=m[1].content) or Explanation(claims=[])),
+        RunnableLambda(lambda m: Verdicts(supported=[])),
+        RunnableLambda(scope),
+    )
+    history = [("user", "What is it for?"), ("assistant", "Used for fever.")]
+    w.answer(
+        "And with milk?", [LINE], [ENTRY], "en",
+        retrieve=lambda q, s: seen.update(query=q) or s, history=history, focus="Dolo 650 Tablet",
+    )  # fmt: skip
+    assert seen["context"].splitlines() == [
+        "Medicine being discussed: Dolo 650 Tablet",
+        "Patient: What is it for?",
+        "Assistant: Used for fever.",
+        "Latest question: And with milk?",
+    ]
+    assert seen["query"] == "Can I take Dolo 650 with milk?"
+    assert "The question in full: Can I take Dolo 650 with milk?" in seen["asked"]
+
+
+def test_rules_still_refuse_a_dose_follow_up_before_any_model():
+    w = Writer(None, None, None)  # any model call would fail
+    claims, refusal = w.answer(
+        "Can I take a double dose?", [LINE], [ENTRY], "en",
+        history=[("user", "What is it for?")], focus="Dolo 650 Tablet",
+    )  # fmt: skip
+    assert claims == [] and "can't change doses" in refusal
