@@ -142,3 +142,19 @@ def test_unsupported_claims_are_dropped():
 def test_malformed_verdict_keeps_nothing():
     claims = [Claim(text="For fever.", source_id="s1")]
     assert check_claims(claims, SOURCES, lambda c, s: []) == []
+
+
+def test_judge_sees_brand_compositions_so_brand_claims_can_be_checked():
+    from prescription_explained.models import Claim, Source
+    from prescription_explained.safety import judge_prompt
+
+    entry = Source(id="entry:p", kind="medicine-entry", title="Entry", text="Reduces fever.")
+    product = Source(
+        id="product:1", kind="product", title="C", text="Dolo 650 contains Paracetamol."
+    )
+    prompt = judge_prompt(
+        [Claim(text="Dolo 650 reduces fever.", source_id="entry:p")],
+        {"entry:p": entry, "product:1": product},
+    )
+    assert prompt.startswith("Brand compositions: Dolo 650 contains Paracetamol.")
+    assert "Statement 1: Dolo 650 reduces fever." in prompt

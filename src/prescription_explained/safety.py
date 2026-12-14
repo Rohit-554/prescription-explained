@@ -213,7 +213,8 @@ not contain, even if they are generally true. Be strict about times of day, amou
 and durations: "morning and night" is not "morning, afternoon and night", and a statement that
 gives an amount per dose is unsupported if the source does not give one. The statement may be
 in Hindi and the source in English; judge the meaning. Return exactly one answer per
-statement, in order."""
+statement, in order. A statement may name a brand where its source names the ingredient; when
+the brand compositions say the brand contains that ingredient, treat them as the same."""
 
 
 # Retrieved passages merge to at most 6 x 600 characters; the judge must see all of it.
@@ -221,7 +222,8 @@ SOURCE_LIMIT = 4000
 
 
 def judge_prompt(claims: list[Claim], sources: dict[str, Source]) -> str:
-    parts = []
+    known = " ".join(s.text for s in sources.values() if s.kind == "product")
+    parts = [f"Brand compositions: {known}"] if known else []
     for i, c in enumerate(claims, 1):
         src = sources[c.source_id]
         text = src.text[:SOURCE_LIMIT]

@@ -43,8 +43,10 @@ ANSWER = """You answer a question about the medicines on a patient's prescriptio
 {language}, in 1 to 4 short sentences.
 
 Use only facts stated in the passages below, and give for each sentence the id of the passage
-it comes from. If the passages do not answer the question, return no sentences. Never suggest a
-dose, a change of dose, stopping, or another medicine.
+it comes from. Every sentence must help answer the question; do not restate what is on the
+prescription. Passages about an ingredient apply to the brands that contain it, as the
+"Composition" passages show. If the passages do not answer the question, return no sentences.
+Never suggest a dose, a change of dose, stopping, or another medicine.
 
 Prescribed medicines: {medicines}
 
@@ -59,6 +61,9 @@ CONDENSE = """ The latest question may be a follow-up in a conversation about a 
 medicine. Classify the standalone question."""
 
 HISTORY_TURNS = 6
+
+# Short sources sent with every answer: each medicine's composition and the doctor's instruction.
+ANCHOR_KINDS = ("product", "prescription")
 
 
 def scope_context(question: str, history: Sequence[tuple[str, str]], focus: str | None) -> str:
@@ -170,6 +175,9 @@ class Writer:
             return [], refusals[scoped.scope]
         # English labels are found more reliably with an English query.
         passages = retrieve(scoped.english or question, sources)
+        # Retrieved facts name ingredients, not brands; these one-line sources link the two.
+        found = {p.id for p in passages}
+        passages = [s for s in sources if s.kind in ANCHOR_KINDS and s.id not in found] + passages
         by_id = {s.id: s for s in passages}
         prompt = ANSWER.format(
             language=LANGUAGES[language],
@@ -183,6 +191,9 @@ class Writer:
             [SystemMessage(prompt), HumanMessage(asked)], config=self.config
         )
         claims = check_claims(out.claims, by_id, self.judge)
+        # Naming what each brand contains is context, not an answer.
+        if all(by_id[c.source_id].kind == "product" for c in claims):
+            claims = []
         return (claims, None) if claims else ([], refusals["unsupported"])
 
 

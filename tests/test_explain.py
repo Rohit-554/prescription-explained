@@ -151,3 +151,33 @@ def test_rules_still_refuse_a_dose_follow_up_before_any_model():
         history=[("user", "What is it for?")], focus="Dolo 650 Tablet",
     )  # fmt: skip
     assert claims == [] and "can't change doses" in refusal
+
+
+def test_answers_always_see_which_brand_contains_which_ingredient():
+    seen = {}
+    product = Source(
+        id="product:1",
+        kind="product",
+        title="Composition",
+        text="Dolo 650 Tablet contains Paracetamol.",
+    )
+    w = Writer(
+        RunnableLambda(lambda m: seen.update(prompt=m[0].content) or Explanation(claims=[])),
+        RunnableLambda(lambda m: Verdicts(supported=[])),
+        RunnableLambda(
+            lambda m: QuestionScope(scope="about_prescription", english="Which is for fever?")
+        ),
+    )
+    w.answer("Which is for fever?", [LINE], [ENTRY, product], "en", retrieve=lambda q, s: [ENTRY])
+    assert "[product:1]" in seen["prompt"] and "[entry:paracetamol]" in seen["prompt"]
+
+
+def test_an_answer_that_only_names_ingredients_is_refused():
+    product = Source(
+        id="product:1", kind="product", title="C", text="Dolo 650 Tablet contains Paracetamol."
+    )
+    w = writer([Claim(text="Dolo 650 Tablet contains Paracetamol.", source_id="product:1")], [True])
+    claims, refusal = w.answer(
+        "Can I take it with Razo?", [LINE], [product], "en", retrieve=lambda q, s: s
+    )
+    assert claims == [] and refusal.startswith("I couldn't find")
